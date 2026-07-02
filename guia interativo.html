@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Guia de Design Urbano e Arborização - Londrina</title>
+
+    
+
+    <!-- Tailwind CSS -->
+
+    <script src="https://cdn.tailwindcss.com">
+        const especies = [
+            { nome: 'Açoita cavalo', cientifico: 'Luehea divaricata', porte: 'Médio', origem: 'Autóctone' },
+            { nome: 'Alecrim de Campinas', cientifico: 'Holocalix balansae', porte: 'Grande', origem: 'Autóctone' },
+            { nome: 'Carobinha', cientifico: 'Jacaranda puberola', porte: 'Pequeno', origem: 'Autóctone' },
+            { nome: 'Canafístula*', cientifico: 'Cassia ferruginea', porte: 'Grande', origem: 'Autóctone' },
+            { nome: 'Ipê roxo', cientifico: 'Tabebuia avellanedae', porte: 'Grande', origem: 'Autóctone' },
+            { nome: 'Pitangueira', cientifico: 'Eugenia uniflora', porte: 'Médio', origem: 'Autóctone' },
+            { nome: 'Sibipiruna', cientifico: 'Caesalpinia peltophoroides', porte: 'Grande', origem: 'Autóctone' },
+            
+            { nome: 'Erva Mate', cientifico: 'Ilex paraguariensis', porte: 'Grande', origem: 'Alóctone' },
+            { nome: 'Grumixama', cientifico: 'Eugenia brasiliensis', porte: 'Grande', origem: 'Alóctone' },
+            { nome: 'Ipê branco', cientifico: 'Tabebuia roseo-alba', porte: 'Médio', origem: 'Alóctone' },
+            { nome: 'Oiti', cientifico: 'Licania tomentosa', porte: 'Médio', origem: 'Alóctone' },
+            { nome: 'Quaresmeira', cientifico: 'Tibouchina granulosa', porte: 'Médio', origem: 'Alóctone' },
+            
+            { nome: 'Acácia Mimosa', cientifico: 'Acacia podalyraefolia', porte: 'Pequeno', origem: 'Exótica (Austrália)' },
+            { nome: 'Árvore da China', cientifico: 'Koelreuteria paniculata', porte: 'Grande', origem: 'Exótica (China)' },
+            { nome: 'Resedá Gigante', cientifico: 'Lagerstromia speciosa', porte: 'Médio', origem: 'Exótica (Índia)' }
+        ];
+
+        function renderCatalogo(dados = especies) {
+            const grid = document.getElementById('catalogo-grid');
+            if(!grid) return;
+            grid.innerHTML = '';
+            
+            dados.forEach(esp => {
+                let badgeClass = 'bg-gray-100 text-gray-800';
+                if(esp.origem === 'Autóctone') badgeClass = 'bg-green-100 text-green-800 border-green-200';
+                else if(esp.origem === 'Alóctone') badgeClass = 'bg-blue-100 text-blue-800 border-blue-200';
+                else badgeClass = 'bg-purple-100 text-purple-800 border-purple-200';
+
+                const card = `
+                    <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-16 h-16 bg-gray-50 rounded-bl-full -mr-4 -mt-4 transition-colors group-hover:bg-emerald-50"></div>
+                        <i class="fa-solid fa-leaf absolute top-4 right-4 text-gray-200 group-hover:text-emerald-200 text-xl transition-colors"></i>
+                        
+                        <h4 class="font-bold text-gray-900 text-lg mb-1 pr-8">${esp.nome}</h4>
+                        <p class="text-xs text-gray-500 italic mb-4">${esp.cientifico}</p>
+                        
+                        <div class="flex flex-col gap-2">
+                            <div class="flex justify-between items-center bg-gray-50 p-2 rounded">
+                                <span class="text-xs text-gray-500 font-bold uppercase">Porte</span>
+                                <span class="text-sm font-medium text-gray-900">${esp.porte}</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-gray-50 p-2 rounded">
+                                <span class="text-xs text-gray-500 font-bold uppercase">Origem</span>
+                                <span class="text-xs font-bold px-2 py-1 rounded-full border ${badgeClass}">${esp.origem}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+        }
+        
+        // Chamaremos renderCatalogo quando a aba for carregada
+        document.addEventListener('DOMContentLoaded', () => renderCatalogo());
+        renderCatalogo();
+
+    </script>
+
+    
+
+    <!-- Chart.js para visualização de dados -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+    
+
+    <!-- FontAwesome para ícones -->
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+
+
+    <script>
+
+        tailwind.config = {
+
+            theme: {
+
+                extend: {
+
+                    fontFamily: {
+
+                        sans: ['Inter', 'sans-serif'],
+
+                    },
+
+                    colors: {
+
+                        londrina: {
+
+                            green: '#046B46',
+
+                            leaf: '#10B981',
+
+                            earth: '#8B5A2B',
+
+                            light: '#F3F4F6',
+
+                            dark: '#1F2937'
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    </script>
+
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        
+
+        body {
+
+            background-color: #f8fafc;
+
+            color: #334155;
+
+        }
+
+
+
+        .glass-panel {
+
+            background: rgba(255, 255, 255, 0.95);
+
+            backdrop-filter: blur(10px);
+
+            border: 1px solid rgba(226, 232, 240, 0.8);
+
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+
+        }
+
+
+
+        .tab-btn {
+
+            position: relative;
+
+            transition: all 0.3s ease;
+
+        }
+
+        
+
+        .tab-btn.active {
+
+            color: #046B46;
+
+            font-weight: 700;
+
+        }
+
+        
+
+        .tab-btn.active::after {
+
+            content: '';
+
+            position: absolute;
+
+            bottom: -2px;
+
+            left: 0;
+
+            width: 100%;
+
+            height: 3px;
+
+            background-color: #10B981;
+
+            border-radius: 3px 3px 0 0;
+
+        }
+
+
+
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+
+
+        .prose p { margin-bottom: 1rem; line-height: 1.7; }
+
+        .prose strong { color: #0f172a; }
+
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 3s infinite ease-in-out;
+        }
+
+    </style>
+
+</head>
+
+<body class="antialiased min-h-screen flex flex-col">
+
+    <div id="error-log" style="color:red;font-weight:bold;padding:20px;background:#ffebee;z-index:9999;position:relative;"></div>
+
+    <script>
+
+        window.onerror = function(msg, url, line, col, error) {
+
+            document.getElementById("error-log").innerHTML += "Error: " + msg + " at line " + line + "<br>";
+
+        };
+
+    </script>
+
+
+
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200 shadow-sm">
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="flex flex-col lg:flex-row justify-between items-center py-4 gap-4">
+
+                <div class="flex items-center gap-3">
+
+                    <div class="w-12 h-12 bg-gradient-to-br from-londrina-green to-londrina-leaf rounded-xl flex items-center justify-center text-white shadow-lg">
+
+                        <i class="fa-solid fa-tree text-2xl"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h1 class="text-2xl font-bold text-gray-900 leading-tight tracking-tight">Guia de Arborização</h1>
+
+                        <p class="text-xs font-medium text-londrina-green uppercase tracking-wider">Lei Municipal 11.996/2013 - Londrina/PR</p>
+
+                    </div>
+
+                </div>
+
+                
+
+                <div class="flex flex-wrap justify-center gap-1 sm:gap-6 text-sm font-medium text-gray-500">
+
+                    <button onclick="switchTab('diretrizes')" class="tab-btn active px-2 py-2 hover:text-gray-900"><i class="fa-solid fa-seedling mr-1"></i> Plantio & Podas</button>
+
+                    <button onclick="switchTab('calcadas')" class="tab-btn px-2 py-2 hover:text-gray-900"><i class="fa-solid fa-person-walking mr-1"></i> Calçadas & Infra</button>
+
+                    <button onclick="switchTab('fundos')" class="tab-btn px-2 py-2 hover:text-gray-900"><i class="fa-solid fa-water mr-1"></i> APP & Vales</button>
+
+                    <button onclick="switchTab('especies')" class="tab-btn px-2 py-2 hover:text-gray-900"><i class="fa-solid fa-leaf mr-1"></i> Catálogo</button>
+
+                    <button onclick="switchTab('simulador')" class="tab-btn px-2 py-2 hover:text-gray-900 text-emerald-600"><i class="fa-solid fa-calculator mr-1"></i> Simulador</button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </nav>
+<script>
+function switchTab(tabId) {
+
+            try {
+
+                // Esconder todos os conteúdos
+
+                document.querySelectorAll('.tab-content').forEach(content => {
+
+                    content.classList.add('hidden');
+
+                    content.classList.remove('block');
+
+                });
+
+                // Mostrar o conteúdo alvo
+
+                const targetSection = document.getElementById(`tab-${tabId}`);
+
+                if (targetSection) {
+
+                    targetSection.classList.remove('hidden');
+
+                    targetSection.classList.add('block');
+
+                }
+
+                
+
+                // Atualizar classes dos botões de navegação
+
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+
+                    btn.classList.remove('active');
+
+                    const onclickAttr = btn.getAttribute('onclick');
+
+                    if (onclickAttr && onclickAttr.includes(`'${tabId}'`)) {
+
+                        btn.classList.add('active');
+
+                    }
+
+                });
+
+            } catch (error) {
+
+                console.error("Erro ao alternar abas:", error);
+
+            }
+
+        }
+</script>
+
+
+
+
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+
+        
+
+
+
+        <!-- ================= ABA 1: DIRETRIZES, PLANTIO E PODAS ================= -->
+
+        
+        <section id="tab-diretrizes" class="tab-content block animate-fade-in">
+            <div class="mb-8 prose max-w-none">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Parâmetros de Plantio e Manejo (Plano Diretor - Lei 11.996/2013)</h2>
+                <p class="text-gray-600 text-lg">A arborização é infraestrutura urbana. O planejamento por bacias hidrográficas exige mudas de alta qualidade e distanciamentos rigorosos para garantir a convivência pacífica com a cidade.</p>
+            </div>
+            <!-- PAINEL CIENTIFICO ICU -->
+            <div class="bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-orange-500 p-6 rounded-r-xl shadow-sm mb-8">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 shrink-0">
+                        <i class="fa-solid fa-temperature-arrow-up text-lg"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-orange-900">Mecanismos Climáticos: Termodinâmica e Conforto Térmico</h3>
+                </div>
+                <p class="text-orange-800 text-sm mb-4 leading-relaxed font-semibold">
+                    A arborização viária funciona como um regulador termodinâmico ativo. Pesquisas históricas do INMET em Londrina (Costa, 2015; Daschevi, 2023) mostram que a densidade do concreto e asfalto elevou a temperatura mínima média urbana em <strong>quase 4°C</strong> (de 22,4°C para 26,3°C). A arborização reverte essa inércia térmica através de dois processos fundamentais:
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white/60 p-4 rounded-lg">
+                        <h4 class="font-bold text-orange-900 text-sm mb-2"><i class="fa-solid fa-wind text-orange-500"></i> Evapotranspiração Ativa</h4>
+                        <p class="text-xs text-orange-800 leading-relaxed">
+                            As folhas absorvem a água do solo e a transpiram na forma de vapor através dos estômatos. Esse processo é altamente endotérmico: a mudança de estado físico da água absorve calor latente de vaporização (aproximadamente <strong>2,26 MJ/kg</strong>) retirando energia térmica diretamente do ar e reduzindo a temperatura ambiente, criando "cúpulas de resfriamento" de até <strong>10°C</strong> em praças densamente arborizadas.
+                        </p>
+                    </div>
+                    <div class="bg-white/60 p-4 rounded-lg">
+                        <h4 class="font-bold text-orange-900 text-sm mb-2"><i class="fa-solid fa-shield-halved text-orange-500"></i> Sombreamento e Radiação de Onda Longa</h4>
+                        <p class="text-xs text-orange-800 leading-relaxed">
+                            A copa das árvores impede que a radiação de onda curta (luz solar) atinja superfícies de alto calor específico e baixo albedo (asfalto e fachadas de concreto). Isso evita o acúmulo de calor que seria reemitido à noite na forma de radiação de onda longa (infravermelho), mitigando o efeito estufa local e reduzindo a temperatura superficial em até <strong>8°C</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Origem Botânica -->
+                <div class="glass-panel rounded-2xl p-6 lg:col-span-1 flex flex-col justify-center items-center">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 text-center">Composição Florística do Projeto</h3>
+                    <div class="relative w-48 h-48">
+                        <canvas id="chartOrigem"></canvas>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-600 space-y-2 w-full">
+                        <div class="flex justify-between items-center"><span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-700"></span>Nativas de Londrina/PMAT</span> <strong>67,6%</strong></div>
+                        <div class="flex justify-between items-center"><span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-400"></span>Nativas do Paraná</span> <strong>13,5%</strong></div>
+                        <div class="flex justify-between items-center"><span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span>Nativas do Brasil</span> <strong>10,8%</strong></div>
+                        <div class="flex justify-between items-center"><span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-purple-500"></span>Exóticas (Não Invasoras)</span> <strong>8,1%</strong></div>
+                        <div class="mt-3 p-2 bg-blue-50 border border-blue-100 rounded-lg text-xs text-blue-800">
+                            <strong><i class="fa-solid fa-shield-halved"></i> Fitossanidade (Praças/Parques):</strong> Máx. 10% mesma espécie, 20% mesmo gênero, 30% mesma família. Mín. 70% nativas.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Proibições e Especificações -->
+                <div class="glass-panel rounded-2xl p-6 lg:col-span-2">
+                    <h3 class="text-lg font-bold text-gray-800 border-b border-gray-100 pb-3 mb-4"><i class="fa-solid fa-circle-exclamation text-red-500 mr-2"></i> Proibições e Especificações de Muda</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-red-50 p-4 rounded-xl border border-red-100">
+                            <h4 class="font-bold text-red-800 mb-2">Plantios Proibidos</h4>
+                            <ul class="text-sm text-red-700 space-y-2 list-disc pl-4">
+                                <li><strong>Palmeiras em Passeios:</strong> É terminantemente proibido o plantio de palmeiras nos passeios públicos (permitidas apenas em canteiros centrais sem fiação, mediante autorização).</li>
+                                <li><strong>Espécies Expressamente Vetadas:</strong> <em>Ficus benjamina</em>, <em>Ficus microcarpa</em> e <em>Palmeira-sagu (Cycas revoluta)</em>.</li>
+                                <li><strong>Espécies Invasoras:</strong> Vetado o uso de flora exótica invasora.</li>
+                                <li><strong>Espécies Tóxicas:</strong> Proibidas espécies botânicas com partes tóxicas.</li>
+                                <li><strong>Espinhos e Madeira Frágil:</strong> Proibidas plantas com espinhos ou galhos quebradiços.</li>
+                                <li><strong>Frutos Grandes/Pesados:</strong> Proibidas em calçadas, ciclovias, praças e áreas de circulação.</li>
+                                <li><strong>Raízes Agressivas:</strong> Proibidas espécies com sistema radicular capaz de danificar pavimentações e redes de infraestrutura.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                            <h4 class="font-bold text-emerald-800 mb-2">Padrão da Muda e Implantação</h4>
+                            <p class="text-xs text-emerald-600 mb-2 italic">A cova (berço) é o buraco de plantio da árvore. O canteiro é toda a área permeável que contém a cova.</p>
+                            <ul class="text-sm text-emerald-700 space-y-2 list-disc pl-4">
+                                <li><strong>Altura Mínima (Muda):</strong> 2,20 metros de altura total.</li>
+                                <li><strong>Fuste Livre:</strong> 1,80m (tronco único e livre de ramos).</li>
+                                <li><strong>DAP:</strong> Mínimo de 3 centímetros.</li>
+                                <li><strong>Saúde:</strong> Sem pragas/doenças, sistema radicular bem formado e consolidado.</li>
+                            </ul>
+                            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div class="bg-white/60 p-2 rounded-lg">
+                                    <h5 class="text-xs font-bold text-emerald-900 mb-1"><i class="fa-solid fa-circle-dot text-emerald-500"></i> Cova (Berço de Plantio)</h5>
+                                    <p class="text-xs text-emerald-700">Dimensão padrão: <strong>0,60m × 0,60m × 0,60m</strong> (profundidade). Inserida dentro do canteiro permeável.</p>
+                                </div>
+                                <div class="bg-white/60 p-2 rounded-lg">
+                                    <h5 class="text-xs font-bold text-emerald-900 mb-1"><i class="fa-solid fa-border-all text-emerald-500"></i> Canteiro Permeável</h5>
+                                    <ul class="text-xs text-emerald-700 space-y-1 list-disc pl-3">
+                                        <li>Calçadas 3,00m–3,50m: <strong>0,80m × 1,00m</strong></li>
+                                        <li>Calçadas ≥ 7,00m: <strong>1,70m × 1,70m</strong></li>
+                                        <li>Canteiros de 80cm: <strong>somente arbustivas e rasteiras</strong> (sem árvores)</li>
+                                        <li>Calçadas &lt; 2,00m: <strong>proibido canteiro</strong></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <ul class="text-sm text-emerald-700 space-y-2 list-disc pl-4 mt-3">
+                                <li><strong>Posição da Muda:</strong> 0,55m do meio-fio (calçadas de 3m).</li>
+                                <li><strong>Colo da Muda:</strong> Posicionado e mantido à altura do solo, abaixo da calçada.</li>
+                                <li><strong>Área Permeável Mínima:</strong> 1,00 m² ao redor do caule (livre de concreto/muretas).</li>
+                                <li><strong>Tutor e Gradil:</strong> Obrigatórios nos 2 primeiros anos.</li>
+                                <li><strong>Rega:</strong> A cada 2 dias se não chover, acompanhar nos 3 primeiros meses.</li>
+                                <li><strong>Canteiro nivelado:</strong> No mesmo nível da calçada, sem muretas ou impedimentos.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Distanciamentos e Infra -->
+            <div class="glass-panel rounded-2xl p-6 mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 border-b border-gray-100 pb-3"><i class="fa-solid fa-ruler-combined text-blue-500 mr-2"></i> Distâncias de Segurança e Manejo</h3>
+                
+                <!-- Tabela de Distâncias Principal -->
+                <div class="overflow-x-auto mb-6">
+                    <table class="w-full text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700">
+                                <th class="text-left p-3 rounded-tl-lg font-bold">Distância mínima a:</th>
+                                <th class="text-center p-3 font-bold">Pequeno Porte</th>
+                                <th class="text-center p-3 rounded-tr-lg font-bold">Médio Porte</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-700">
+                            <tr class="border-b border-gray-100"><td class="p-2.5 font-medium"><i class="fa-solid fa-bolt text-amber-500 mr-2"></i>Postes</td><td class="text-center p-2.5 font-bold">5 metros</td><td class="text-center p-2.5 font-bold">5 metros</td></tr>
+                            <tr class="border-b border-gray-100 bg-gray-50/50"><td class="p-2.5 font-medium"><i class="fa-solid fa-road text-slate-500 mr-2"></i>Esquinas (sem semáforo)</td><td class="text-center p-2.5 font-bold">7 metros</td><td class="text-center p-2.5 font-bold">7 metros</td></tr>
+                            <tr class="border-b border-gray-100"><td class="p-2.5 font-medium"><i class="fa-solid fa-traffic-light text-red-500 mr-2"></i>Esquinas (com semáforo)</td><td class="text-center p-2.5 font-bold">9 metros</td><td class="text-center p-2.5 font-bold">9 metros</td></tr>
+                            <tr class="border-b border-gray-100 bg-gray-50/50"><td class="p-2.5 font-medium"><i class="fa-solid fa-couch text-indigo-500 mr-2"></i>Mobiliários urbanos</td><td class="text-center p-2.5 font-bold">2 metros</td><td class="text-center p-2.5 font-bold">2 metros</td></tr>
+                            <tr class="border-b border-gray-100"><td class="p-2.5 font-medium"><i class="fa-solid fa-arrow-down text-gray-500 mr-2"></i>Guia rebaixada</td><td class="text-center p-2.5 font-bold">1 metro</td><td class="text-center p-2.5 font-bold">1 metro</td></tr>
+                            <tr class="border-b border-gray-100 bg-gray-50/50"><td class="p-2.5 font-medium"><i class="fa-solid fa-bus text-blue-500 mr-2"></i>Pontos de ônibus</td><td class="text-center p-2.5 font-bold">4 metros</td><td class="text-center p-2.5 font-bold">4 metros</td></tr>
+                            <tr class="border-b border-gray-100"><td class="p-2.5 font-medium"><i class="fa-solid fa-tree text-green-500 mr-2"></i>Outras árvores (mesmo porte)</td><td class="text-center p-2.5 font-bold">5 metros</td><td class="text-center p-2.5 font-bold">7 metros</td></tr>
+                            <tr class="border-b border-gray-100 bg-gray-50/50"><td class="p-2.5 font-medium"><i class="fa-solid fa-fire-extinguisher text-red-500 mr-2"></i>Hidrante</td><td class="text-center p-2.5 font-bold" colspan="2">3 metros</td></tr>
+                            <tr class="border-b border-gray-100"><td class="p-2.5 font-medium"><i class="fa-solid fa-water text-blue-500 mr-2"></i>Boca de lobo</td><td class="text-center p-2.5 font-bold" colspan="2">4 metros</td></tr>
+                            <tr class="border-b border-gray-100 bg-gray-50/50"><td class="p-2.5 font-medium"><i class="fa-solid fa-car text-slate-500 mr-2"></i>Garagem</td><td class="text-center p-2.5 font-bold" colspan="2">1,50 metro</td></tr>
+                            <tr class="border-b border-gray-100"><td class="p-2.5 font-medium"><i class="fa-solid fa-grip-lines text-gray-500 mr-2"></i>Meio-fio</td><td class="text-center p-2.5 font-bold" colspan="2">0,50 metro</td></tr>
+                            <tr class="border-b border-gray-100 bg-gray-50/50"><td class="p-2.5 font-medium"><i class="fa-solid fa-shield-halved text-slate-500 mr-2"></i>Guaritas</td><td class="text-center p-2.5 font-bold" colspan="2">2 metros</td></tr>
+                            <tr class="border-b border-gray-100"><td class="p-2.5 font-medium"><i class="fa-solid fa-manhole text-gray-500 mr-2"></i>Caixas de inspeção</td><td class="text-center p-2.5 font-bold" colspan="2">2 metros</td></tr>
+                            <tr class="border-b border-gray-100 bg-gray-50/50"><td class="p-2.5 font-medium"><i class="fa-solid fa-pipe-section text-cyan-500 mr-2"></i>Tubulações pluviais e galerias</td><td class="text-center p-2.5 font-bold" colspan="2">1 metro</td></tr>
+                            <tr><td class="p-2.5 font-medium rounded-bl-lg"><i class="fa-solid fa-circle-nodes text-cyan-500 mr-2"></i>Ductos subterrâneos</td><td class="text-center p-2.5 font-bold rounded-br-lg" colspan="2">1 metro</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                    <div class="bg-blue-50 p-3 rounded-lg border border-blue-100 text-xs text-blue-800">
+                        <strong><i class="fa-solid fa-arrows-left-right"></i> Entre árvores (eixo a eixo):</strong> Mín. 10m em ruas sem postes; 5m em ruas com postes. Portes diferentes: média aritmética = <strong>6,5m</strong>.
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-lg border border-amber-100 text-xs text-amber-800">
+                        <strong><i class="fa-solid fa-eye"></i> Sinalização:</strong> O distanciamento das placas de sinalização varia conforme a clara visualização, de forma que a vegetação não bloqueie sua leitura.
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 shrink-0 shadow-sm border border-green-200">
+                            <i class="fa-solid fa-scissors"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800">Gabarito Vertical (Poda de Condução)</h4>
+                            <p class="text-sm text-gray-600 mt-2">A copa deve ser conduzida para não criar bloqueios:</p>
+                            <ul class="text-sm text-gray-600 mt-1 space-y-1 list-disc pl-4">
+                                <li><strong>Sobre Calçadas:</strong> Vão livre de 2,50m.</li>
+                                <li><strong>Sobre Ciclovias:</strong> Vão livre mínimo de 2,50m.</li>
+                                <li><strong>Sobre Rolamento:</strong> Vão livre de 4,50m.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 shrink-0 shadow-sm border border-amber-200">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800">Postes Duplos (Iluminação LED)</h4>
+                            <p class="text-sm text-gray-600 mt-2">Compatibilização luminotécnica:</p>
+                            <ul class="text-sm text-gray-600 mt-1 space-y-1 list-disc pl-4">
+                                <li><strong>Poste para a Via:</strong> 6,00 metros de altura.</li>
+                                <li><strong>Poste para a Calçada:</strong> 4,00 metros de altura.</li>
+                                <li><strong>Espécies compatíveis:</strong> Resedá (4–6m, copa 2–3m) e Ipê-mirim (6–8m, copa 3–4m).</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-full bg-cyan-100 flex items-center justify-center text-cyan-600 shrink-0 shadow-sm border border-cyan-200">
+                            <i class="fa-solid fa-circle-nodes"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800">Infraestrutura Subterrânea</h4>
+                            <p class="text-sm text-gray-600 mt-2">Compatibilização com tubulações (NBR 5626/8160):</p>
+                            <ul class="text-sm text-gray-600 mt-1 space-y-1 list-disc pl-4">
+                                <li><strong>Comportamento Radicular:</strong> Raízes geram até <strong>1,5 MPa de pressão radial</strong>, fraturando tubulações.</li>
+                                <li><strong>Mitigação:</strong> Barreiras de PEAD ≥ 1,5mm (60–80cm de profundidade).</li>
+                                <li><strong>Distância Mínima:</strong> 1,00m de ramais de água e esgoto subterrâneos.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                </div>
+            </div>
+            
+            <!-- Podas e Corte -->
+            <div class="glass-panel rounded-2xl p-6 mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 border-b border-gray-100 pb-3"><i class="fa-solid fa-hand-holding-hand text-blue-500 mr-2"></i> Podas e Supressão (Corte)</h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-bold text-gray-800 mb-3"><i class="fa-solid fa-scissors text-emerald-600 mr-2"></i>Tipos de Poda Permitidos</h4>
+                        <ul class="text-sm text-gray-600 space-y-2 list-disc pl-4">
+                            <li><strong>1. Poda de Condução:</strong> Elimina brotação junto ao tronco para que a muda alcance altura > 2,50m.</li>
+                            <li><strong>2. Poda de Limpeza:</strong> Elimina galhos senis, mortos, danificados ou codominantes.</li>
+                            <li><strong>3. Poda de Emergência:</strong> Envolve segurança pública (Corpo de Bombeiros, serviços de energia).</li>
+                            <li><strong>4. Poda de Adequação:</strong> Quando a vegetação impede a livre circulação de pedestres, obstrui sinalização ou devido a alterações de uso do solo/subsolo/espaço aéreo.</li>
+                        </ul>
+                        
+                        <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-100 mt-4">
+                            <h5 class="text-xs font-bold text-emerald-800 mb-1">Boas Práticas:</h5>
+                            <ul class="text-xs text-emerald-700 space-y-1 list-disc pl-4">
+                                <li>Realizar a poda de baixo para cima, mantendo o equilíbrio.</li>
+                                <li>Destinar corretamente todos os resíduos.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-bold text-gray-800 mb-3"><i class="fa-solid fa-ban text-red-600 mr-2"></i>Proibições de Poda</h4>
+                        <ul class="text-sm text-gray-600 space-y-2 list-disc pl-4">
+                            <li>Uso de instrumentos de impacto (ex: facão).</li>
+                            <li>Poda de topiaria (formas arredondadas/cilíndricas que trabalham topo e laterais).</li>
+                            <li>Poda excessiva (cortes > 50% da massa verde). Poda drástica exige autorização da SEMA.</li>
+                            <li>Corte somente de um lado (desequilibra a estrutura).</li>
+                            <li>Poda em "U" ou "V".</li>
+                            <li><strong>Proibida a poda de raízes</strong> em árvores de arborização urbana.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mt-6 bg-red-50 p-4 rounded-xl border border-red-100">
+                    <h4 class="font-bold text-red-800 mb-3"><i class="fa-solid fa-axe text-red-600 mr-2"></i>Corte (Supressão)</h4>
+                    <p class="text-sm text-red-700 mb-2">O corte <strong>só poderá ser feito com autorização</strong> e mediante os seguintes casos:</p>
+                    <ol class="text-sm text-red-700 space-y-1 list-decimal pl-4">
+                        <li>Risco de queda.</li>
+                        <li>Risco de segurança para edificações ou danos ao patrimônio.</li>
+                        <li>Quando a espécie alcançar o terço final de seu tempo de vida.</li>
+                        <li>Plantio irregular.</li>
+                        <li>Tratar-se de espécies tóxicas.</li>
+                        <li>Implantações/reformas onde não houver soluções técnicas alternativas.</li>
+                        <li>Crescimento natural impedindo a acessibilidade do passeio público.</li>
+                    </ol>
+                </div>
+            </div>
+                </div>
+            </div>
+
+
+<div class="mt-8 mb-8">
+    <h2 class="text-3xl font-extrabold text-gray-900 mb-6 flex items-center gap-3">
+        <i class="fa-solid fa-scale-balanced text-londrina-green"></i> 
+        Atualizações e Análises (Legislação e Biogeografia)
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Código de Obras -->
+        <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between hover:-translate-y-1 transition-transform duration-300">
+            <div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3 flex items-center gap-2">
+                    <div class="w-8 h-8 rounded bg-indigo-100 flex items-center justify-center text-indigo-600">
+                        <i class="fa-solid fa-gavel"></i>
+                    </div>
+                    Revisão do Código de Obras (Minuta 2023)
+                </h3>
+                <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+                    A revisão propõe novos parâmetros para compatibilizar o projeto de arborização com o Código de Obras, garantindo o <strong>Passeio Livre</strong> (rota acessível livre de obstáculos) separado da <strong>Faixa de Serviço</strong> onde ocorre o plantio. A proposta visa adequar os afastamentos e garantir a permeabilidade exigida.
+                </p>
+                <div class="bg-indigo-50/50 p-3 rounded-lg border border-indigo-100 mb-4">
+                    <h4 class="text-xs font-bold text-indigo-800 mb-2 uppercase tracking-wide">Foco</h4>
+                    <ul class="text-sm text-indigo-700 space-y-1">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-indigo-400"></i>Compatibilização com Uso do Solo</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-indigo-400"></i>Padronização das Calçadas e Passeios</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-indigo-400"></i>Acessibilidade Universal Obrigatória</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="text-xs text-center text-gray-400 italic">Fonte: Minuta IPPUL (2023)</div>
+        </div>
+
+        <!-- Ilhas de Calor -->
+        <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between hover:-translate-y-1 transition-transform duration-300 border-t-4 border-t-emerald-400">
+            <div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3 flex items-center gap-2">
+                    <div class="w-8 h-8 rounded bg-emerald-100 flex items-center justify-center text-emerald-600">
+                        <i class="fa-solid fa-temperature-arrow-down"></i>
+                    </div>
+                    Biogeografia Urbana: Ilhas de Calor
+                </h3>
+                <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+                    Segundo a análise biogeográfica, a arborização viária em Londrina é essencial para a manutenção da qualidade de vida, controle de temperatura e diminuição da poluição e ruído no ambiente urbano.
+                </p>
+                <div class="bg-emerald-50/50 p-3 rounded-lg border border-emerald-100 mb-4">
+                    <h4 class="text-xs font-bold text-emerald-800 mb-2 uppercase tracking-wide">Benefícios Mapeados</h4>
+                    <ul class="text-sm text-emerald-700 space-y-1">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-leaf text-emerald-500"></i>Aumento da Densidade Arbórea (IAV)</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-droplet text-emerald-500"></i>Controle microclimático e retenção hídrica</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-heart-pulse text-emerald-500"></i>Promoção do lazer e bem-estar (Saúde Pública)</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="text-xs text-center text-gray-400 italic">Fonte: Paula-Shinobu, P. F. (UEL, 2023)</div>
+        </div>
+    </div>
+</div>
+
+</section>
+
+
+        <section id="tab-calcadas" class="tab-content hidden animate-fade-in">
+            <div class="mb-8 prose max-w-none">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Compatibilização Viária e Acessibilidade</h2>
+                <p class="text-gray-600 text-lg">Diretrizes do programa "Calçada para Todos" (IPPUL) e integração com ciclovias, iluminação pública LED e transporte coletivo.</p>
+            </div>
+<div class="glass-panel rounded-2xl p-6 mb-8 border-l-4 border-l-blue-500">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-blue-500"></i> Zoneamento Transversal do Passeio Público (NBR 9050 / Desenho Universal)
+                </h3>
+                <p class="text-gray-700 mb-6">Para maximizar a permeabilidade urbana sem bloquear o trânsito de cadeirantes, idosos e deficientes visuais, as calçadas devem cumprir rigorosamente as diretrizes da <strong>NBR 9050</strong>, dividindo-se em até três faixas transversais funcionais:</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
+                        <h4 class="font-bold text-gray-800 mb-2"><i class="fa-solid fa-tree text-londrina-green"></i> 1. Faixa de Serviço</h4>
+                        <p class="text-sm text-gray-600">Adjacente ao meio-fio. Único setor autorizado para mudas, canteiros permeáveis, postes e mobiliário. Largura mínima de <strong>0,70m</strong> (compatível com berços regulamentares de 0,80m x 1,00m de largura).</p>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                        <h4 class="font-bold text-blue-800 mb-2"><i class="fa-solid fa-person-walking text-blue-600"></i> 2. Faixa Livre</h4>
+                        <p class="text-sm text-blue-900 font-medium">Exclusiva para o trânsito seguro de pedestres. Deve ser 100% plana, antiderrapante, livre de degraus ou tampas. Largura mínima de <strong>1,20m</strong> a <strong>1,50m</strong> (com declividade transversal máxima de 2% para drenagem superficial).</p>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
+                        <h4 class="font-bold text-gray-800 mb-2"><i class="fa-solid fa-store text-gray-500"></i> 3. Faixa de Acesso</h4>
+                        <p class="text-sm text-gray-600">Junto ao limite do lote (admitida em passeios > 2,00m). Destinada a acomodar rampas de garagens, degraus de acesso e mobiliário privado temporário, impedindo que estes invadam a faixa livre.</p>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs leading-relaxed text-amber-900 font-normal">
+                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Calçadas Estreitas (&lt; 2,00m) e Desenho Universal:</strong> Conforme a <strong>NBR 9050</strong>, é proibido obstruir a Faixa Livre de circulação. Portanto, passeios menores que 2,00m não podem receber canteiros ou mudas tradicionais. Como alternativa técnica, o <strong>Art. 35 da Lei Municipal 11.996/2013</strong> autoriza a supressão de vagas de estacionamento no leito carroçável para construção de <strong>projeções avançadas (avancê)</strong> de 2,00m de largura por 2,00m a 4,00m de comprimento, permitindo a arborização de fuste alto sem afetar a acessibilidade de pedestres e cadeirantes.
+                </div>
+
+                <!-- Gabarito 1: Ideal / Arborizada (Corte Transversal) -->
+                <div class="mb-10">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-3 gap-2">
+                        <h4 class="font-bold text-gray-800 flex items-center gap-2 text-lg"><i class="fa-solid fa-tree text-londrina-green"></i> Passeio Arborizado (Padrão Ideal)</h4>
+                        <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-sm font-bold rounded-lg shadow-sm border border-emerald-200">Largura Mínima Exigida: ≥ 3,00m</span>
+                    </div>
+                    
+                    <!-- Diagrama de Corte (Perfil) -->
+                    <div class="relative w-full h-[320px] bg-sky-50 rounded-2xl overflow-hidden shadow-inner border border-gray-200 group">
+                        <!-- Info Panel overlay -->
+                        <div class="absolute top-4 left-4 z-30 pointer-events-none hidden md:block">
+                             <div class="bg-white/80 backdrop-blur px-3 py-2 rounded-lg shadow-sm border border-white/50 text-xs text-gray-700 max-w-xs">
+                                 <p><i class="fa-solid fa-mouse-pointer text-blue-500 mr-1"></i> Passe o mouse sobre as seções do piso para ver os detalhes e distanciamentos exatos da norma.</p>
+                             </div>
+                        </div>
+
+                        <!-- Linhas de Cota (Dimensões) -->
+                        <div class="absolute bottom-[4.5rem] left-0 w-full flex z-20 pointer-events-none px-0.5 opacity-60">
+                            <div class="w-[20%]"></div> <!-- Rua -->
+                            <div class="w-[3%]"></div> <!-- Meio-fio -->
+                            
+                            <!-- Cota: Faixa de Serviço -->
+                            <div class="w-[27%] flex flex-col items-center justify-end pb-1 border-l border-r border-emerald-500 relative">
+                                 <div class="w-full h-px bg-emerald-500 absolute top-1/2"></div>
+                                 <span class="text-[8px] sm:text-[9px] font-bold text-emerald-800 bg-sky-50 px-1 z-10 whitespace-nowrap">Faixa de Serviço (0,80m a 1,70m)</span>
+                            </div>
+                            
+                            <!-- Cota: Faixa Livre -->
+                            <div class="w-[25%] flex flex-col items-center justify-end pb-1 border-r border-blue-400 relative">
+                                 <div class="w-full h-px bg-blue-400 absolute top-1/2"></div>
+                                 <span class="text-[9px] font-bold text-blue-800 bg-sky-50 px-1 z-10 whitespace-nowrap">Faixa Livre (Mín 1,20m)</span>
+                            </div>
+                            
+                            <!-- Cota: Faixa de Acesso -->
+                            <div class="w-[10%] flex flex-col items-center justify-end pb-1 border-r border-slate-400 relative">
+                                 <div class="w-full h-px bg-slate-400 absolute top-1/2"></div>
+                                 <span class="text-[9px] font-bold text-slate-700 bg-sky-50 px-1 z-10 whitespace-nowrap">Acesso</span>
+                            </div>
+                        </div>
+
+                        <!-- Ilustração da Árvore -->
+                        <div class="absolute bottom-16 left-[42.5%] z-20 flex flex-col items-center transform -translate-x-1/2">
+                            <!-- Copa da Árvore -->
+                            <div class="relative w-56 h-56 -mb-5 transition-transform duration-500 hover:scale-105 cursor-pointer group/tree">
+                                <div class="absolute inset-0 bg-emerald-500/85 rounded-[45%] shadow-[0_10px_30px_rgba(16,185,129,0.3)] backdrop-blur-sm border-2 border-emerald-400 rotate-12"></div>
+                                <div class="absolute inset-2 bg-emerald-400/90 rounded-[40%] -rotate-12 mix-blend-multiply"></div>
+                                <div class="absolute top-4 left-8 w-24 h-24 bg-emerald-300/60 rounded-full blur-md"></div>
+                                
+                                <div class="absolute inset-0 flex flex-col items-center justify-center text-white/95 drop-shadow-md p-4 text-center">
+                                    <span class="font-extrabold text-lg">Copa da Árvore</span>
+                                    <span class="text-xs font-medium leading-tight mt-1 opacity-0 group-hover/tree:opacity-100 transition-opacity drop-shadow-lg">Provê sombreamento<br>no asfalto e calçada</span>
+                                </div>
+                            </div>
+                            <!-- Tronco -->
+                            <div class="w-6 h-24 bg-[#6B4423] rounded-t-sm shadow-[inset_-3px_0_6px_rgba(0,0,0,0.2)] relative flex justify-center">
+                                <div class="absolute bottom-0 w-12 h-3 bg-[#6B4423] rounded-t-full"></div> <!-- Raiz base -->
+                            </div>
+                        </div>
+
+                        <!-- Seção do Solo (Perfil) -->
+                        <div class="absolute bottom-0 w-full flex items-end h-32 z-10 hover:z-40">
+                            <!-- 1. Rua -->
+                            <div class="w-[20%] h-14 bg-slate-700 relative border-r border-slate-800 flex items-center justify-center group/piso cursor-help">
+                                <div class="w-full border-t-2 border-dashed border-white/40 absolute top-2"></div>
+                                <span class="absolute bottom-2 text-[10px] text-slate-300 font-medium uppercase tracking-widest">Rua</span>
+                            </div>
+
+                            <!-- 2. Meio-fio -->
+                            <div class="w-[3%] h-[4.5rem] bg-slate-400 border-t-2 border-slate-300 rounded-tl-sm relative group/piso cursor-help flex flex-col items-center pt-1">
+                                <div class="w-1.5 h-1.5 bg-slate-300 rounded-full mb-1"></div>
+                                <div class="hidden group-hover/piso:block absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-28 bg-gray-900 text-white text-xs p-2 rounded-lg shadow-xl text-center z-50">
+                                    <strong>Meio-fio</strong><br>Guia
+                                </div>
+                            </div>
+
+                            <!-- 3. Faixa de Serviço (Calçada externa + Cova) -->
+                            <div class="w-[27%] h-[4.5rem] bg-[#4a3219] border-t-[5px] border-emerald-600 relative flex flex-col items-center justify-end pb-2 group/piso cursor-help shadow-inner">
+                                <span class="text-[10px] text-emerald-200 font-bold drop-shadow-md tracking-wide">FAIXA DE SERVIÇO</span>
+                                <div class="hidden group-hover/piso:block absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-72 bg-gray-900 text-white text-xs p-3 rounded-lg shadow-xl text-center z-50">
+                                    <strong>Faixa de Serviço (0,80m a 1,70m)</strong><br>Destinada à arborização, postes e lixeiras. O eixo da árvore recua do meio-fio, e a cova mínima exigida é <span class="text-emerald-400 font-bold">0,60 x 0,60 x 0,60m</span> inserida no canteiro permeável.
+                                </div>
+                            </div>
+
+                            <!-- 4. Faixa Livre -->
+                            <div class="w-[25%] h-[4.5rem] bg-slate-200 border-t-2 border-slate-300 relative flex items-center justify-center group/piso cursor-help overflow-hidden">
+                                <div class="absolute inset-0 opacity-15" style="background-image: repeating-linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000), repeating-linear-gradient(45deg, #000 25%, #fff 25%, #fff 75%, #000 75%, #000); background-position: 0 0, 10px 10px; background-size: 20px 20px;"></div>
+                                <span class="text-[11px] md:text-xs text-slate-800 font-extrabold bg-white/80 px-2 py-1 rounded shadow-sm z-10 text-center border border-slate-300">
+                                   Faixa Livre
+                                </span>
+                                <div class="hidden group-hover/piso:block absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-64 bg-gray-900 text-white text-xs p-3 rounded-lg shadow-xl text-center z-50">
+                                    <strong>Faixa Livre (Acessibilidade)</strong><br>Mínimo absoluto de <span class="text-blue-400 font-bold">1,20m a 1,50m</span> contínuos, sem obstáculos. Exige piso intertravado.
+                                </div>
+                            </div>
+                            
+                            <!-- 5. Faixa de Acesso -->
+                            <div class="w-[10%] h-[4.5rem] bg-stone-300 border-t-2 border-stone-400 relative flex flex-col items-center justify-center group/piso cursor-help shadow-inner">
+                                <span class="text-[9px] text-stone-700 font-bold tracking-wide">ACESSO</span>
+                                <div class="hidden group-hover/piso:block absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-48 bg-gray-900 text-white text-xs p-3 rounded-lg shadow-xl text-center z-50">
+                                    <strong>Faixa de Acesso</strong><br>Transição entre o lote e a Faixa Livre. Usada para rampas de garagem.
+                                </div>
+                            </div>
+
+                            <!-- 6. Lote / Edificação -->
+                            <div class="w-[15%] h-32 bg-stone-200 border-l-4 border-stone-300 border-t-4 border-t-stone-100 rounded-tl-lg relative flex items-center justify-center group/piso cursor-help shadow-[-5px_0_15px_rgba(0,0,0,0.1)]">
+                                <div class="absolute left-2 top-4 bottom-0 w-px bg-stone-300/50"></div>
+                                <span class="text-sm text-stone-500 font-extrabold -rotate-90 lg:rotate-0 tracking-widest">LOTE</span>
+                                <div class="hidden group-hover/piso:block absolute bottom-1/2 left-0 -translate-x-full ml-[-10px] w-36 bg-gray-900 text-white text-xs p-3 rounded-lg shadow-xl text-center z-50">
+                                    <strong>Início do Lote Privado</strong><br>Muro, gradil ou fachada da edificação.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gabarito 2: Calçada Estreita (Sem arborização) -->
+                <div class="mb-4">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-3 gap-2">
+                        <h4 class="font-bold text-gray-700 flex items-center gap-2 text-lg"><i class="fa-solid fa-person-walking text-slate-500"></i> Passeio Estreito (Sem Cova)</h4>
+                        <span class="px-3 py-1 bg-red-100 text-red-800 text-sm font-bold rounded-lg shadow-sm border border-red-200">Largura Restrita: < 2,00m</span>
+                    </div>
+
+                    <div class="relative w-full h-[180px] bg-red-50/40 rounded-2xl overflow-hidden shadow-inner border-2 border-red-200 group flex items-end">
+                        
+                        <div class="absolute inset-0 flex items-center justify-center z-20 pointer-events-none opacity-20">
+                            <i class="fa-solid fa-ban text-red-500" style="font-size: 8rem;"></i>
+                        </div>
+
+                        <!-- Seção do Solo (Perfil Estreito) -->
+                        <div class="w-full flex items-end h-32 z-10">
+                            <!-- 1. Rua -->
+                            <div class="w-[30%] h-14 bg-slate-700 relative border-r border-slate-800 flex items-center justify-center">
+                                <div class="w-full border-t-2 border-dashed border-white/40 absolute top-2"></div>
+                                <span class="absolute bottom-2 text-[10px] text-slate-300 font-medium uppercase tracking-widest">Rua</span>
+                            </div>
+
+                            <!-- 2. Meio-fio -->
+                            <div class="w-[3%] h-[4.5rem] bg-slate-400 border-t-2 border-slate-300 rounded-tl-sm flex flex-col items-center pt-1">
+                                <div class="w-1.5 h-1.5 bg-slate-300 rounded-full mb-1"></div>
+                            </div>
+
+                            <!-- 3. Calçada Inteira sem cova -->
+                            <div class="w-[52%] h-[4.5rem] bg-slate-200 border-t-2 border-slate-300 relative flex items-center justify-center overflow-hidden">
+                                <div class="absolute inset-0 opacity-15" style="background-image: repeating-linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000), repeating-linear-gradient(45deg, #000 25%, #fff 25%, #fff 75%, #000 75%, #000); background-position: 0 0, 10px 10px; background-size: 20px 20px;"></div>
+                                
+                                <span class="text-xs text-slate-800 font-extrabold bg-white/90 px-3 py-2 rounded shadow-sm z-10 flex items-center gap-2 border border-slate-300">
+                                   Calçada Contínua Livre
+                                   <span class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-[10px] border border-red-200 whitespace-nowrap uppercase tracking-wider">Plantio Proibido</span>
+                                </span>
+                            </div>
+
+                            <!-- 4. Lote / Muro -->
+                            <div class="w-[15%] h-32 bg-stone-200 border-l-4 border-stone-300 border-t-4 border-t-stone-100 rounded-tl-lg relative flex items-center justify-center shadow-[-5px_0_15px_rgba(0,0,0,0.1)] z-10">
+                                <span class="text-sm text-stone-500 font-extrabold -rotate-90 lg:rotate-0 tracking-widest">LOTE</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 bg-red-50 text-red-800 p-4 rounded-xl text-sm border border-red-200 flex items-start gap-3 shadow-sm">
+                        <div class="bg-white p-2 rounded-lg text-red-600 shadow-sm shrink-0 mt-0.5">
+                            <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                        </div>
+                        <div>
+                            <strong class="block mb-1 text-base">Inviabilidade de Canteiros na Via (Menos de 2m):</strong>
+                            <p class="leading-relaxed mb-2">Em calçadas com <strong>menos de 2,00 metros</strong> de largura total, não devem existir canteiros ou áreas permeáveis para não dificultar a mobilidade urbana (Faixa Livre). Segundo o Art. 35, a solução é suprimir vagas de estacionamento na via para criar um <strong>avanço (avancê)</strong> de 2,00m de largura por 2,00m a 4,00m de comprimento no asfalto.</p>
+                            <div class="bg-white/80 p-3 rounded-lg border border-red-100 mt-2">
+                                <strong class="block text-red-900 mb-1">Medidas Oficiais de Canteiros (Nivelados e sem muretas):</strong>
+                                <ul class="list-disc pl-4 space-y-1 text-red-800">
+                                    <li><strong>Calçadas de 3,00m e 3,50m:</strong> Canteiros de <strong>0,80m x 1,00m</strong>.</li>
+                                    <li><strong>Calçadas com 7,00m ou mais:</strong> Canteiros de <strong>1,70m x 1,70m</strong>.</li>
+                                    <li><strong>Profundidade padrão do canteiro/cova:</strong> 0,60m.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NOVA SEÇÃO: CÓDIGO DE OBRAS E EIV -->
+            <div class="glass-panel rounded-2xl p-6 mb-8 mt-8 border-l-4 border-slate-700 bg-gradient-to-r from-slate-50 to-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-slate-200 text-slate-700 w-12 h-12 rounded-xl flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-file-contract text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Código de Obras & Diretrizes IPPUL</h3>
+                            <p class="text-sm text-gray-600 font-medium">Novas exigências para Loteadores e Grandes Empreendimentos.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-16 h-16 bg-blue-50 rounded-bl-full flex items-start justify-end p-3 text-blue-300">
+                            <i class="fa-solid fa-building text-xl"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-800 mb-2 flex items-center gap-2"><i class="fa-solid fa-file-signature text-blue-500"></i> Estudo de Impacto de Vizinhança (EIV)</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-3">Obras geradoras de impacto (como shoppings, grandes condomínios e indústrias) são <strong>obrigadas por lei</strong> a prever a requalificação completa das calçadas do entorno e garantir a arborização ao aprovar seus projetos na Prefeitura.</p>
+                        <div class="text-[11px] bg-blue-50 text-blue-800 px-3 py-2 rounded-lg font-medium border border-blue-100">
+                            A liberação do Habite-se condiciona-se à execução da arborização e das faixas de acessibilidade aprovadas no IPPUL.
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-16 h-16 bg-amber-50 rounded-bl-full flex items-start justify-end p-3 text-amber-300">
+                            <i class="fa-solid fa-stamp text-xl"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-800 mb-2 flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-amber-500"></i> Consulta Prévia (CPVT)</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-3">Embora o ônus da calçada seja do loteador ou morador, ela <strong>não é um espaço privado</strong>. Toda calçada (e sua respectiva vegetação) deve seguir fielmente o Padrão de Calçadas ditado pela Consulta Prévia de Viabilidade Técnica.</p>
+                        <div class="text-[11px] bg-amber-50 text-amber-800 px-3 py-2 rounded-lg font-medium border border-amber-100">
+                            Desrespeitar as metragens da Faixa Livre (mín 1,20m) gera autuação da Secretaria de Obras (SMOP).
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- NOVA SEÇÃO: ILUMINAÇÃO X ARBORIZAÇÃO -->
+            <div class="glass-panel rounded-2xl p-6 mb-8 mt-8 border-l-4 border-amber-400 bg-gradient-to-r from-slate-50 to-amber-50/30">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-amber-100 text-amber-600 w-12 h-12 rounded-xl flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-lightbulb text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Compatibilização: Iluminação Pública em LED</h3>
+                            <p class="text-sm text-gray-600">Diretrizes de Edificações – Gerência de Iluminação Pública (PML)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico Visual -->
+                <div class="relative w-full h-56 bg-slate-800 rounded-xl overflow-hidden mb-6 flex items-end px-4 sm:px-12 pb-4 shadow-inner">
+                    <!-- Fundo Céu Estrelado Noturno -->
+                    <div class="absolute inset-0 bg-slate-900 pointer-events-none"></div>
+                    <div class="absolute top-4 left-10 w-1 h-1 bg-white rounded-full opacity-50"></div>
+                    <div class="absolute top-12 left-1/3 w-1.5 h-1.5 bg-white rounded-full opacity-30"></div>
+                    <div class="absolute top-6 right-1/4 w-1 h-1 bg-white rounded-full opacity-70"></div>
+                    
+                    <!-- Faixa de Asfalto/Calçada -->
+                    <div class="absolute bottom-0 left-0 w-full h-8 bg-slate-700 border-t-2 border-slate-600 z-30"></div>
+                    
+                    <!-- Elementos do Cenário -->
+                    <div class="relative w-full flex justify-between items-end z-20">
+                        
+                        <!-- Poste Esquerdo -->
+                        <div class="relative flex flex-col items-center">
+                            <div class="h-40 w-2.5 bg-slate-400 relative">
+                                <!-- Braço Rua (6m) -->
+                                <div class="absolute -top-2 left-1 w-12 h-1.5 bg-slate-300 transform -rotate-12 origin-left"></div>
+                                <div class="absolute -top-3 left-12 w-4 h-2.5 bg-yellow-100 rounded-sm shadow-[0_0_20px_rgba(253,224,71,1)] z-40"></div>
+                                <!-- Braço Calçada (4m) -->
+                                <div class="absolute top-10 -left-1 w-8 h-1 bg-slate-300 transform rotate-12 origin-right"></div>
+                                <div class="absolute top-9 -left-4 w-3 h-2 bg-yellow-100 rounded-sm shadow-[0_0_15px_rgba(253,224,71,0.8)] z-40"></div>
+                                
+                                <!-- Label Poste -->
+                                <div class="absolute -top-10 left-0 -translate-x-1/2 w-max bg-slate-800/80 text-white text-[9px] px-2 py-1 rounded">Poste Duplo (6m/4m)</div>
+                            </div>
+                        </div>
+
+                        <!-- Árvore Centralizada -->
+                        <div class="relative h-24 w-5 bg-amber-900 mx-auto rounded-t-md flex items-end justify-center z-40 group cursor-help transition-transform hover:scale-105">
+                            <div class="absolute bottom-20 w-24 h-24 bg-emerald-600/90 rounded-full shadow-lg flex items-center justify-center">
+                                <i class="fa-solid fa-tree text-emerald-100 text-3xl"></i>
+                            </div>
+                            <!-- Tooltip da Árvore -->
+                            <div class="absolute -top-28 opacity-0 group-hover:opacity-100 transition-opacity bg-white text-gray-800 text-xs p-3 rounded-lg shadow-xl border border-emerald-200 whitespace-nowrap z-[100] pointer-events-none">
+                                <strong class="text-emerald-700 text-sm block mb-1">Plantio Ideal</strong>
+                                Distância Mínima: <strong>5 metros</strong> do poste.<br>Ideal no meio do vão (~17,5m) para<br>evitar podas drásticas nas redes.
+                            </div>
+                        </div>
+
+                        <!-- Poste Direito -->
+                        <div class="relative flex flex-col items-center">
+                            <div class="h-40 w-2.5 bg-slate-400 relative">
+                                <!-- Braço Rua (6m) -->
+                                <div class="absolute -top-2 right-1 w-12 h-1.5 bg-slate-300 transform rotate-12 origin-right"></div>
+                                <div class="absolute -top-3 right-12 w-4 h-2.5 bg-yellow-100 rounded-sm shadow-[0_0_20px_rgba(253,224,71,1)] z-40"></div>
+                                <!-- Braço Calçada (4m) -->
+                                <div class="absolute top-10 -right-1 w-8 h-1 bg-slate-300 transform -rotate-12 origin-left"></div>
+                                <div class="absolute top-9 -right-4 w-3 h-2 bg-yellow-100 rounded-sm shadow-[0_0_15px_rgba(253,224,71,0.8)] z-40"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cotas e Medidas -->
+                    <div class="absolute bottom-10 left-0 w-full px-12 text-[11px] text-white/90 font-mono z-50">
+                        <div class="w-full flex items-center justify-between border-b border-dashed border-white/50 pb-1 relative">
+                            <span>Poste</span>
+                            <span class="bg-slate-800 px-3 py-0.5 rounded-full border border-slate-600 absolute left-1/2 -translate-x-1/2 -bottom-2.5 text-amber-300 font-bold tracking-widest shadow-sm">ESPAÇAMENTO OBRIGATÓRIO: 35,0m</span>
+                            <span>Poste</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-bold text-gray-800 mb-2 border-b border-amber-200 pb-1 flex items-center gap-2"><i class="fa-solid fa-bolt text-amber-500"></i> Conflitos com Distribuição de Energia</h4>
+                        <p class="text-sm text-gray-600 mb-3 leading-relaxed">A arborização deve ser planejada para <strong>não interferir nas redes</strong> de iluminação e distribuição. Conflitos geram podas drásticas, perda precoce da árvore e risco de interrupção no fornecimento elétrico.</p>
+                        <div class="bg-white p-3.5 rounded-xl border border-gray-100 shadow-sm">
+                            <ul class="text-xs text-gray-600 space-y-2 list-none">
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i> <span><strong>Postes Duplos:</strong> Altura para a rua de <strong>6 metros</strong> e para a calçada de <strong>4 metros</strong>.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i> <span><strong>Conforto Visual:</strong> Árvores agem como filtros naturais, reduzindo o ofuscamento das luminárias intensas nas calçadas.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i> <span><strong>Espécies Indicadas:</strong> <em>Resedá</em> (4–6m alt, copa permeável de 2–3m para perto dos postes) e <em>Ipê-mirim</em> (6–8m alt, copa 3–4m para complementar).</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-gray-800 mb-2 border-b border-amber-200 pb-1 flex items-center gap-2"><i class="fa-solid fa-arrows-left-right text-indigo-500"></i> Regras de Distanciamento (Vias V1, V2, V3)</h4>
+                        <p class="text-sm text-gray-600 mb-3 leading-relaxed">O espaçamento padrão entre postes em Londrina é rigorosamente <strong>35,0 metros</strong>. Para garantir a iluminação adequada das calçadas (5 a 15 lux):</p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-emerald-50 text-emerald-800 p-4 rounded-xl border border-emerald-100 shadow-sm text-center flex flex-col justify-center">
+                                <strong class="block text-xl mb-1">17,5m</strong>
+                                <span class="text-[11px] leading-tight font-medium">Distância ideal do poste (meio do vão)</span>
+                            </div>
+                            <div class="bg-rose-50 text-rose-800 p-4 rounded-xl border border-rose-100 shadow-sm text-center flex flex-col justify-center">
+                                <strong class="block text-xl mb-1">&lt; 5,0m</strong>
+                                <span class="text-[11px] leading-tight font-medium">Proibido! Obstrui o cone de 120° da luminária</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- PRAÇAS E PARQUES -->
+            <div class="glass-panel rounded-2xl p-6 mb-8 border-l-4 border-l-emerald-500 bg-emerald-50/10">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-emerald-100 text-emerald-600 w-12 h-12 rounded-xl flex items-center justify-center shadow-sm">
+                        <i class="fa-solid fa-tree-city text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Praças e Canteiros Centrais</h3>
+                        <p class="text-sm text-gray-600">Regras de Permeabilidade e Acessibilidade (Dec. 1476/2022)</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-emerald-100">
+                        <ul class="text-sm text-slate-700 space-y-2 list-disc pl-4 font-normal">
+                            <li><strong>Área Permeável (Decreto 1476/2022):</strong> Mínimo de 70% de área permeável com cobertura vegetal para parques e praças, funcionando como "esponjas" urbanas para mitigar as inundações na bacia do Ribeirão Cafezal (que abastece 40% do município). <span class="text-[11px] text-emerald-800 bg-emerald-50 px-2 py-1 rounded ml-1 block mt-1"><i class="fa-solid fa-cloud-showers-heavy"></i> <strong>Prevenção de Desastres:</strong> Segundo estudos locais (Daschevi, 2023), a manutenção de solo natural atua como "tamponamento" de águas pluviais, evitando inundações catastróficas e deslizamentos (especialmente em declives >25%) nas regiões mais baixas da bacia.</span></li>
+                            <li><strong>Gola da Árvore & Aeração:</strong> É proibido cimentar o entorno do caule (gola da árvore). Exige-se berço permeável de no mínimo 1,00m x 1,00m. A impermeabilização causa asfixia (anoxia radicular), apodrecimento do lenho e morte de micorrizas, anulando a ancoragem mecânica e gerando risco de queda. Recomenda-se o uso de grelhas protetoras ou pisos drenantes no entorno.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-emerald-100">
+                        <ul class="text-sm text-slate-700 space-y-2 list-disc pl-4 font-normal">
+                            <li><strong>Acessibilidade:</strong> Calçadas em concreto (juntas de dilatação), piso tátil vermelho (30cm), inclinação transversal de 3% para o interior. Platôs acessíveis (diâm. 20m) em 1/4 da área.</li>
+                            <li><strong>Mobiliário:</strong> Bancos padrão IPPUL (1 a cada 500m²) e lixeiras (1 a cada 1000m²).</li>
+                            <li><strong>Plantio:</strong> Árvores plantadas a pelo menos 4,00m de distância do meio-fio ou logo após o alinhamento interno da calçada.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-8 mb-8">
+                <!-- TRANSPORTE PÚBLICO -->
+                <div class="glass-panel rounded-2xl p-6 border-l-4 border-blue-500 bg-blue-50/20">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="bg-blue-100 text-blue-600 w-10 h-10 rounded-xl flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-bus text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-800">Transporte Público (Conforto e Funcionalidade)</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-bold text-sm text-blue-900 mb-2">Objetivos e Benefícios</h4>
+                            <p class="text-xs text-slate-700 mb-2 leading-relaxed">Proporcionar <strong>conforto térmico</strong> na espera, melhorar qualidade do ar, reduzir ilhas de calor e poluição sonora. A arborização incentiva o transporte coletivo.</p>
+                            <ul class="text-xs text-slate-700 space-y-2 list-disc pl-4">
+                                <li><strong>Espécies Nativas:</strong> Raízes profundas, baixa manutenção e adaptadas ao clima.</li>
+                                <li><strong>Árvores:</strong> Prioridade para pequeno porte perto de pontos para não comprometer a visibilidade.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-blue-900 mb-2">Tratamento de Piso e Canteiros</h4>
+                            <ul class="text-xs text-slate-700 space-y-2 list-disc pl-4">
+                                <li><strong>Rasteiras (pisoteio):</strong> Grama-batatais e Grama-missioneira em áreas de circulação.</li>
+                                <li><strong>Rasteiras (drenagem):</strong> Amendoim-forrageiro, Trevo-azedo, Phyla nodiflora e Dinheiro-em-penca para jardins de chuva.</li>
+                                <li><strong>Arbustos:</strong> Delimitação de canteiros e espaços de espera, <strong>sem ocluir a visão</strong> entre usuários e motoristas.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CICLOVIAS -->
+                <div class="glass-panel rounded-2xl p-6 border-l-4 border-orange-500 bg-orange-50/20">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="bg-orange-100 text-orange-600 w-10 h-10 rounded-xl flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-bicycle text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-800">Ciclovias e Ciclorotas Locais</h3>
+                    </div>
+                    <ul class="text-sm text-slate-700 space-y-3 list-disc pl-4">
+                        <li><strong>Visibilidade:</strong> Plantadas de forma a não ocluir a visão ou entrar em rota de colisão com o ciclista (mesmas diretrizes aplicadas a vias coletoras).</li>
+                        <li><strong>Manejo:</strong> A arborização não pode criar bloqueio físico. A poda contínua exige vão livre mínimo de <strong>2,50m</strong> (sobre calçadas/ciclovias) a <strong>4,50m</strong> (sobre vias).</li>
+                    </ul>
+                </div>
+            </div>
+
+
+
+
+        <!-- ================= ABA 3: FUNDOS DE VALE E APP ================= -->
+
+        
+        </section>
+
+<section id="tab-fundos" class="tab-content hidden animate-fade-in">
+            <div class="mb-8 prose max-w-none">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Fundos de Vale e APP</h2>
+                <p class="text-gray-600 text-lg">A morfologia hidrológica de Londrina demanda tratamento em larga escala. Mais de 80 fundos de vale exigem recomposição florestal e delimitações rigorosas de faixas não-edificáveis.</p>
+            </div>
+            <!-- ALERTA SOCIOAMBIENTAL -->
+            <div class="bg-rose-50 border-l-4 border-rose-600 p-6 rounded-r-xl shadow-sm mb-8 relative overflow-hidden">
+                <div class="absolute -right-4 -top-4 opacity-5">
+                    <i class="fa-solid fa-triangle-exclamation" style="font-size: 8rem;"></i>
+                </div>
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center text-rose-600 shrink-0">
+                        <i class="fa-solid fa-bullhorn text-lg"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-rose-900">Alerta Socioambiental: O Risco do PL 231/2023</h3>
+                </div>
+                <p class="text-rose-800 text-sm mb-4 leading-relaxed font-semibold">
+                    Atualmente, o Código Ambiental (Lei 11.471/2012) exige uma <strong>Faixa Sanitária de 30 metros</strong> após a APP. No entanto, o <strong>Projeto de Lei 231/2023</strong> propõe reduzir essa faixa vital para apenas <strong>8 metros</strong>, permitindo edificações de baixo impacto. 
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white/60 p-4 rounded-lg">
+                        <h4 class="font-bold text-rose-900 text-sm mb-2"><i class="fa-solid fa-droplet text-rose-500"></i> Por que isso é perigoso?</h4>
+                        <p class="text-xs text-rose-800 leading-relaxed font-normal">
+                            Pesquisas recentes (Antonello et al., 2024) denunciam que a supressão dessa área atende prioritariamente a interesses de especulação imobiliária, resultando na perda severa de recarga do lençol freático e agravando inundações e assoreamento. As APPs urbanas representam 6% da zona urbana de Londrina, mas concentram o fluxo de drenagem para a bacia do Ribeirão Cafezal (responsável pelo abastecimento de 40% do município). Reduzir a faixa sanitária ameaça diretamente a <strong>segurança hídrica</strong> da população de Londrina e acelera a erosão em encostas acentuadas (declive > 25%).
+                        </p>
+                    </div>
+                    <div class="bg-white/60 p-4 rounded-lg">
+                        <h4 class="font-bold text-rose-900 text-sm mb-2"><i class="fa-solid fa-temperature-arrow-up text-rose-500"></i> O Cenário 30m vs 8m</h4>
+                        <p class="text-xs text-rose-800 leading-relaxed font-normal">
+                            Substituir a faixa de proteção de 30m por pavimentação impermeável a 8m elimina os <strong>corredores de resfriamento</strong> da cidade. O asfalto e as fachadas edificadas acumulam imensa energia térmica e a reemitem à noite, aprisionando o calor nas bacias e aumentando a carga térmica sobre a infraestrutura de saúde urbana.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- CONCEITOS ESTRUTURAIS: APP, FVUM, SBN -->
+            <div class="mb-6 flex items-center gap-3">
+                <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 shadow-sm">
+                    <i class="fa-solid fa-book-open text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-gray-800">Conceitos Estruturais</h3>
+                    <p class="text-sm text-gray-600">Bases do planejamento para os Fundos de Vale em Londrina.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- APP -->
+                <div class="glass-panel rounded-2xl p-6 border-t-4 border-emerald-600 shadow-sm relative overflow-hidden">
+                    <div class="absolute -right-2 -top-2 opacity-5"><i class="fa-solid fa-tree text-6xl"></i></div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2 flex items-center gap-2"><i class="fa-solid fa-leaf text-emerald-600"></i> APP</h3>
+                    <strong class="text-xs text-emerald-700 block mb-3 uppercase tracking-wider">Área de Preservação Permanente</strong>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Faixa marginal de proteção obrigatória ao longo dos cursos d'água (mínimo de 30 metros para rios urbanos menores). É uma área <strong>intocável e não edificável</strong>, com a função ambiental estrita de preservar os recursos hídricos, a paisagem, a estabilidade geológica e a biodiversidade (floresta ciliar).
+                    </p>
+                </div>
+
+                <!-- FVUM -->
+                <div class="glass-panel rounded-2xl p-6 border-t-4 border-teal-500 shadow-sm relative overflow-hidden">
+                    <div class="absolute -right-2 -top-2 opacity-5"><i class="fa-solid fa-layer-group text-6xl"></i></div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2 flex items-center gap-2"><i class="fa-solid fa-map text-teal-500"></i> FVUM</h3>
+                    <strong class="text-xs text-teal-700 block mb-3 uppercase tracking-wider">Faixa Verde de Uso Múltiplo</strong>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Área de transição (buffer) que se inicia logo após o limite da APP, englobando também a Faixa Sanitária. Permite intervenções de <strong>baixo impacto</strong> (Parques Lineares, ciclovias, mobiliário, pistas de caminhada), funcionando como uma zona de amortecimento que protege a APP contra a invasão da malha urbana.
+                    </p>
+                </div>
+
+                <!-- SbN -->
+                <div class="glass-panel rounded-2xl p-6 border-t-4 border-cyan-500 shadow-sm relative overflow-hidden">
+                    <div class="absolute -right-2 -top-2 opacity-5"><i class="fa-solid fa-cloud-showers-water text-6xl"></i></div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2 flex items-center gap-2"><i class="fa-solid fa-droplet text-cyan-500"></i> SbN</h3>
+                    <strong class="text-xs text-cyan-700 block mb-3 uppercase tracking-wider">Soluções Baseadas na Natureza</strong>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Intervenções inspiradas no ecossistema natural para resolver desafios urbanos. Nos fundos de vale, as SbN incluem <strong>jardins de chuva, biovaletas e pavimentos permeáveis</strong>, que atuam como "esponjas" para retardar o escoamento, aumentar a infiltração da água no solo e prevenir enchentes a jusante.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-3xl p-8 text-white mb-8 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 opacity-10">
+                    <i class="fa-solid fa-water -translate-y-4 translate-x-8" style="font-size: 8rem;"></i>
+                </div>
+            <!-- Parques Lineares: Paisagismo e Mobiliário -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 mt-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-emerald-100 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 opacity-5">
+                        <i class="fa-solid fa-leaf" style="font-size: 8rem;"></i>
+                    </div>
+                    <h3 class="font-bold text-emerald-800 text-lg mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-seedling text-emerald-500"></i> Paisagismo Naturalista (Blending)
+                    </h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                        Nos projetos de Parques Lineares, o paisagismo adota o conceito <strong>"blending" (mistura)</strong>. O objetivo é criar maciços vegetais de forma orgânica e desestruturada, imitando padrões de crescimento naturais para formar ecossistemas resilientes e de baixa manutenção, sem as linhas geométricas rígidas do paisagismo tradicional.
+                    </p>
+                    <ul class="text-sm text-slate-700 space-y-2 list-disc pl-4">
+                        <li><strong>Coberturas rasteiras:</strong> Uso intenso de rasteiras nativas em áreas sombreadas (Ex: Dinheiro-em-penca, Grama-missioneira) para reter umidade.</li>
+                        <li><strong>Espécies autóctones prioritárias:</strong> Integração fluida de <em>Helicônias</em>, <em>Marantas</em> e <em>Costela-de-Adão</em> no sub-bosque para enriquecimento visual.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 opacity-5">
+                        <i class="fa-solid fa-chair" style="font-size: 8rem;"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-lg mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-cube text-slate-500"></i> Mobiliário de Fundo de Vale
+                    </h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Para resistir a intempéries e vandalismo sem competir visualmente com a natureza, o mobiliário deve ser em <strong>concreto armado aparente</strong> com linhas monolíticas modulares.
+                    </p>
+                    <ul class="text-sm text-slate-700 mt-3 space-y-1 list-disc pl-4">
+                        <li><strong>Bancos:</strong> Distribuídos a cada 100 metros.</li>
+                        <li><strong>Lixeiras:</strong> Instaladas em pares a cada 200 metros.</li>
+                    </ul>
+                </div>
+            </div>
+
+                <div class="relative z-10 md:w-2/3">
+                    <h3 class="text-2xl font-bold mb-4">A Regra da Faixa Sanitária</h3>
+                    <p class="text-emerald-100 mb-6 leading-relaxed">Em territórios de expansão ou não consolidados, é <strong>obrigatória</strong> a destinação de uma faixa paralela não inferior a <strong class="text-white text-xl bg-emerald-700/50 px-2 py-1 rounded">30,00 metros</strong> contados a partir do término do limite extremo da Área de Preservação Permanente (APP).</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/20">
+                            <h4 class="font-bold flex items-center gap-2"><i class="fa-solid fa-shield-halved"></i> Função Protetiva</h4>
+                            <p class="text-sm mt-2 text-emerald-50">Isola a floresta ciliar da ocupação habitacional, evitando contaminação e descarte irregular.</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/20">
+                            <h4 class="font-bold flex items-center gap-2"><i class="fa-solid fa-grip-lines-vertical"></i> Infraestrutura</h4>
+                            <p class="text-sm mt-2 text-emerald-50">Aloca de forma segura dutos de galerias pluviais e redes de esgotamento sanitário (coletores tronco).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gabarito 3: Fundo de Vale e APP (Corte Transversal) -->
+            <div class="glass-panel rounded-2xl p-6 mb-8 border border-teal-100 shadow-sm">
+                <div class="text-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-800">Corte Esquemático: Fundo de Vale e Parque Linear</h3>
+                    <p class="text-sm text-gray-600 mt-2">Transição ecológica entre o leito do rio, a floresta de preservação e a ocupação urbana.</p>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-3 gap-2">
+                        <h4 class="font-bold text-gray-800 flex items-center gap-2 text-lg"><i class="fa-solid fa-water text-blue-500"></i> Zoneamento Ambiental</h4>
+                        <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-sm font-bold rounded-lg shadow-sm border border-emerald-200">Faixa Inedificável Total: ≥ 60,00m</span>
+                    </div>
+                    
+                    <div class="relative w-full h-[320px] bg-sky-50 rounded-2xl overflow-hidden shadow-inner border border-gray-200 group">
+                        
+                        <!-- Info Panel overlay -->
+                        <div class="absolute top-4 right-4 z-30 pointer-events-none hidden md:block">
+                             <div class="bg-white/80 backdrop-blur px-3 py-2 rounded-lg shadow-sm border border-white/50 text-xs text-gray-700 max-w-xs text-right">
+                                 <p>Passe o mouse sobre o solo para ver as diretrizes legais <i class="fa-solid fa-mouse-pointer text-blue-500 ml-1"></i></p>
+                             </div>
+                        </div>
+
+                        <!-- Linhas de Cota -->
+                        <div class="absolute bottom-[4.5rem] left-0 w-full flex z-20 pointer-events-none px-0.5 opacity-60">
+                            <!-- Cota: Rio -->
+                            <div class="w-[10%] flex flex-col items-center justify-end pb-1 border-l border-r border-blue-400 relative">
+                                <span class="text-[9px] font-bold text-blue-800 bg-sky-50 px-1 z-10 whitespace-nowrap mb-4">Leito</span>
+                            </div>
+                            
+                            <!-- Cota: APP -->
+                            <div class="w-[40%] flex flex-col items-center justify-end pb-1 border-r border-emerald-500 relative">
+                                 <div class="w-full h-px bg-emerald-500 absolute top-1/2"></div>
+                                 <span class="text-[9px] font-bold text-emerald-800 bg-sky-50 px-1 z-10 whitespace-nowrap">APP (Mínimo de 30,00m)</span>
+                            </div>
+                            
+                            <!-- Cota: FVUM / Parque -->
+                            <div class="w-[25%] flex flex-col items-center justify-end pb-1 border-r border-teal-500 relative">
+                                 <div class="w-full h-px bg-teal-500 absolute top-1/2"></div>
+                                 <span class="text-[9px] font-bold text-teal-800 bg-sky-50 px-1 z-10 whitespace-nowrap">Faixa Verde Multiuso (30,00m)</span>
+                            </div>
+
+                            <!-- Cota: Lote -->
+                            <div class="w-[25%] flex flex-col items-center justify-end pb-1 relative">
+                                 <div class="w-full h-px bg-slate-400 absolute top-1/2"></div>
+                                 <span class="text-[9px] font-bold text-slate-700 bg-sky-50 px-1 z-10 whitespace-nowrap">Lotes / Cidade</span>
+                            </div>
+                        </div>
+
+                        <!-- Ilustrações (Árvores) -->
+                        <div class="absolute bottom-16 left-[25%] z-20 flex gap-4">
+                            <!-- Arvore Grande APP -->
+                            <div class="relative w-40 h-40 group/tree">
+                                <div class="absolute inset-0 bg-emerald-700/90 rounded-[45%] shadow-lg blur-[1px]"></div>
+                                <div class="absolute bottom-0 left-[45%] w-4 h-20 bg-[#5c3a21] shadow-inner"></div>
+                            </div>
+                            <!-- Arvore Media APP -->
+                            <div class="relative w-28 h-32 group/tree -ml-10">
+                                <div class="absolute inset-0 bg-emerald-600/90 rounded-[40%] shadow-lg blur-[1px]"></div>
+                                <div class="absolute bottom-0 left-[45%] w-3 h-16 bg-[#5c3a21] shadow-inner"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Ciclista no Parque Linear -->
+                        <div class="absolute bottom-16 left-[65%] z-20 opacity-80">
+                            <i class="fa-solid fa-person-biking text-2xl text-slate-700"></i>
+                            <!-- Arvore Parque Linear -->
+                            <div class="absolute bottom-0 left-10 w-24 h-24 group/tree">
+                                <div class="absolute inset-0 bg-teal-500/80 rounded-[40%] shadow-md"></div>
+                                <div class="absolute bottom-0 left-[45%] w-2 h-10 bg-[#5c3a21]"></div>
+                            </div>
+                        </div>
+
+                        <!-- Edificação Lote -->
+                        <div class="absolute bottom-16 right-[5%] z-10 flex items-end">
+                            <div class="w-20 h-24 bg-slate-200 border-2 border-slate-300 rounded-t-sm relative">
+                                <div class="absolute top-2 left-2 right-2 h-8 bg-sky-100/50 border border-slate-300"></div>
+                            </div>
+                        </div>
+
+                        <!-- Seção do Solo (Perfil) -->
+                        <div class="absolute bottom-0 w-full flex items-end h-32 z-10 hover:z-40">
+                            
+                            <!-- 1. Rio -->
+                            <div class="w-[10%] h-10 bg-blue-500 relative flex items-center justify-center group/piso cursor-help shadow-[inset_0_-10px_20px_rgba(0,0,0,0.2)]">
+                                <div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(circle at 50% 50%, white 2px, transparent 2px); background-size: 10px 10px;"></div>
+                                <span class="text-[9px] text-blue-100 font-bold uppercase tracking-widest z-10">Rio</span>
+                            </div>
+
+                            <!-- 2. APP -->
+                            <div class="w-[40%] h-[4.5rem] bg-[#3a4f29] border-t-[4px] border-emerald-700 relative flex flex-col items-center justify-center group/piso cursor-help shadow-inner rounded-tl-[20%]">
+                                <span class="text-[11px] text-emerald-200 font-bold drop-shadow-md tracking-wide z-10">Área de Preservação (APP)</span>
+                                <div class="hidden group-hover/piso:block absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-64 bg-gray-900 text-white text-xs p-3 rounded-lg shadow-xl text-center z-50">
+                                    <strong>APP - Mínimo 30 metros</strong><br>Recomposição florística obrigatória com mínimo de 40% a 80% de espécies autóctones. Protege o lençol freático e atua como esponja biológica.
+                                </div>
+                            </div>
+
+                            <!-- 3. FVUM / Parque Linear -->
+                            <div class="w-[25%] h-[4.5rem] bg-[#756a54] border-t-4 border-teal-600 relative flex flex-col items-center justify-center group/piso cursor-help shadow-inner">
+                                <span class="text-[10px] text-teal-100 font-bold drop-shadow-md tracking-wide z-10 text-center">Faixa Verde Multiuso<br><span class="text-[8px] opacity-80">(FVUM - 30m)</span></span>
+                                <div class="hidden group-hover/piso:block absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-64 bg-gray-900 text-white text-xs p-3 rounded-lg shadow-xl text-center z-50">
+                                    <strong>Faixa Verde Multiuso (FVUM) - 30 metros</strong><br>Obrigatória após a APP. Aloca galerias e esgoto. Ideal para implantação de ciclovias e Parques Lineares utilizando a técnica de paisagismo <em>blending</em>.
+                                </div>
+                                <div class="absolute top-0 w-full h-2 bg-stone-300 opacity-80"></div> <!-- Ciclovia -->
+                            </div>
+
+                            <!-- 4. Cidade / Lote -->
+                            <div class="w-[25%] h-32 bg-slate-300 border-l-4 border-slate-400 border-t-4 border-t-slate-200 rounded-tl-lg relative flex items-center justify-center group/piso cursor-help shadow-[-5px_0_15px_rgba(0,0,0,0.2)]">
+                                <span class="text-sm text-slate-600 font-extrabold tracking-widest">CIDADE</span>
+                                <div class="hidden group-hover/piso:block absolute bottom-1/2 left-0 -translate-x-full ml-[-10px] w-48 bg-gray-900 text-white text-xs p-3 rounded-lg shadow-xl text-center z-50">
+                                    <strong>Expansão Urbana</strong><br>Área permitida para edificações, obedecendo o recuo total obrigatório do vale (APP + Faixa Sanitária).
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="prose text-gray-600">
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 border-l-4 border-teal-500 pl-3">Recomposição Florística</h3>
+                    <p class="text-sm">A recomposição de vales degradados exige o uso de mudas nativas regionais. É compulsório atingir <strong>mínimo de 40% (meta de 80%)</strong> de espécies estritamente autóctones para restaurar interações ecológicas, atrair fauna e garantir a recarga hídrica profunda.</p>
+                    <div class="bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded-lg text-xs font-medium mt-3">
+                        <i class="fa-solid fa-scale-balanced mr-1"></i> <strong>Responsabilidade:</strong> O ônus financeiro e operacional da recuperação florestal recai integralmente sobre o proprietário do terreno ou responsável civil pelo dano.
+                    </div>
+                </div>
+                
+                <div class="prose text-gray-600">
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 border-l-4 border-blue-500 pl-3">Infiltração Pluvial / SbN</h3>
+                    <p class="text-sm">A recomposição da camada herbácea e arbustiva atua como uma grande <strong>esponja biológica</strong>. Essa Solução Baseada na Natureza (SbN) sombreia o solo (reduzindo evaporação) e diminui significativamente a velocidade do escoamento superficial da chuva.</p>
+                    <p class="text-sm mt-2">O resultado é a potencialização máxima das taxas de infiltração natural no lençol freático, mitigando o risco de enchentes ao longo dos canais e desafogando galerias.</p>
+                </div>
+
+                <div class="prose text-gray-600">
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 border-l-4 border-emerald-500 pl-3">Parques Lineares & Blending</h3>
+                    <p class="text-sm">A estratégia contemporânea transforma locais abandonados em <strong>Parques Lineares</strong> (exemplos reais: intervenções na <em>Lagoa Dourada</em> e no <em>Parque Igapó</em>), integrando conservação, mobilidade e lazer urbano.</p>
+                    <p class="text-sm mt-2">O paisagismo apoia-se no <em>blending</em> (mescla orgânica de forrações rasteiras de sub-bosque). Além de recuperar a exuberância tropical, essa técnica protege o solo superficial exposto contra o impacto direto da chuva, reduzindo consideravelmente a <strong>erosão laminar</strong>.</p>
+                </div>
+            </div>
+
+            <!-- Santuário Arthur Thomas -->
+            <div class="mt-8 bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 shadow-sm">
+                <div class="w-24 h-24 bg-emerald-200 text-emerald-800 rounded-full flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-tree text-4xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Santuário Ecológico Arthur Thomas</h3>
+                    <p class="text-sm text-gray-700 leading-relaxed mb-4">
+                        Com base em levantamento científico de 2008 (Cotarelli et al.), o Parque abriga <strong>147 espécies de árvores nativas</strong> em seus remanescentes. Mais alarmante, atua como verdadeiro refúgio para <strong>13 espécies ameaçadas de extinção</strong> no Paraná, sendo 11 raras, 1 vulnerável e 1 em perigo de extinção (ex: Pau-marfim e Peroba-rosa).
+                    </p>
+                    <div class="inline-block bg-white border border-emerald-300 text-emerald-800 px-4 py-2 rounded-lg text-sm font-bold shadow-sm">
+                        <i class="fa-solid fa-leaf text-emerald-500 mr-2"></i> Identificamos no Catálogo as espécies indicadas que ocorrem naturalmente lá!
+                    </div>
+                </div>
+            </div>
+        
+
+
+
+        <!-- ================= ABA 4: CATÁLOGO DE ESPÉCIES ================= -->
+
+        
+        </section>
+
+<section id="tab-especies" class="tab-content hidden animate-fade-in">
+            <!-- Header -->
+            <div class="mb-8 prose max-w-none">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Catálogo Florístico e Biodiversidade</h2>
+                <p class="text-gray-600 text-lg">Diretrizes botânicas, regras de compensação ambiental e catálogo de espécies autorizadas para o plantio urbano em Londrina.</p>
+            </div>
+
+            <!-- Regras de Biodiversidade -->
+            <div class="glass-panel rounded-2xl p-6 mb-8 border-l-4 border-l-emerald-500">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-seedling text-emerald-500"></i> Proteção Genética, Biogeografia e Biodiversidade
+                </h3>
+                <p class="text-sm text-gray-700 mb-4 font-semibold font-medium">Para mitigar a proliferação sistêmica de pragas, o PDAU impõe limites estatísticos estritos na composição do plantio viário e de praças. Exige-se mínimo de <strong>70% de nativas</strong> (autóctones ou alóctones).</p>
+                
+                <!-- CONTEXTO BIOGEOGRÁFICO E BIOFILIA (MATA ATLÂNTICA / CERRADO) -->
+                <div class="bg-emerald-50/50 border border-emerald-100 rounded-xl p-4 mb-6">
+                    <h4 class="font-bold text-emerald-900 mb-2 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-mountain-sun text-emerald-600"></i> Transição Biogeográfica e Honestidade Ecológica
+                    </h4>
+                    <p class="text-xs text-emerald-900 leading-relaxed font-normal">
+                        Londrina está inserida em uma importante zona de transição entre os biomas da <strong>Mata Atlântica (Floresta Estacional Semidecídua - FES)</strong> e do <strong>Cerrado</strong>. A arborização de Londrina prioriza a <strong>honestidade ecológica e a biofilia</strong>, privilegiando espécies autóctones que mantêm a integridade trófica e servem de abrigo e alimento para a avifauna regional (aves locais), em oposição a ornamentos exóticos vazios. No Parque Municipal Arthur Thomas (PMAT) foram catalogadas <strong>147 espécies nativas</strong>, com 13 espécies ameaçadas no Paraná (incluindo a icônica <em>Peroba-rosa</em>, o <em>Pau-marfim</em> e o <em>Guaritá</em>). O uso de exóticas é nulo em áreas de APP e fundos de vale, visando reestruturar corredores de biodiversidade genuínos.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-100">
+                        <span class="block text-2xl font-black text-emerald-600 mb-1">Máx. 10%</span>
+                        <span class="text-xs text-gray-600 font-bold uppercase tracking-wider">Mesma Espécie</span>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-100">
+                        <span class="block text-2xl font-black text-emerald-600 mb-1">Máx. 20%</span>
+                        <span class="text-xs text-gray-600 font-bold uppercase tracking-wider">Mesmo Gênero</span>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-100">
+                        <span class="block text-2xl font-black text-emerald-600 mb-1">Máx. 30%</span>
+                        <span class="text-xs text-gray-600 font-bold uppercase tracking-wider">Mesma Família</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-lg border border-red-100 shadow-sm">
+                        <h4 class="font-bold text-red-800 mb-2 text-sm"><i class="fa-solid fa-ban"></i> Espécies Proibidas</h4>
+                        <p class="text-xs text-gray-600">Banido o uso de <em>Ficus benjamina</em> e <em>microcarpa</em> (raízes invasivas). Proibidas árvores com frutos pesados, galhos quebradiços, espinhos ou partes tóxicas nas vias de peões.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg border border-blue-100 shadow-sm">
+                        <h4 class="font-bold text-blue-800 mb-2 text-sm"><i class="fa-solid fa-scale-balanced"></i> Compensação (Dec. 305/2015)</h4>
+                        <p class="text-xs text-gray-600">A erradicação exige replantio. <strong>Atenção:</strong> Suprimir uma espécie nativa (autóctone/alóctone) exige o <em>dobro</em> da compensação em relação a espécies exóticas!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cards por Ambiente de Implantação -->
+            <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-layer-group text-emerald-500"></i> Explore por Ambiente de Implantação
+            </h3>
+            <p class="text-sm text-gray-500 mb-6">Clique em um ambiente para ver as espécies recomendadas com detalhes técnicos, indicações do catálogo do Parque Arthur Thomas e alertas de espécies ameaçadas.</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+                <!-- Card: Passeios Residenciais -->
+                <div onclick="openCatalogModal('residencial')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-gray-200 shadow-sm hover:shadow-lg hover:border-pink-300 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-pink-50 rounded-bl-full -mr-6 -mt-6 group-hover:bg-pink-100 transition-colors"></div>
+                    <div class="w-12 h-12 rounded-xl bg-pink-50 flex items-center justify-center text-pink-600 text-2xl mb-3 group-hover:scale-110 transition-transform shadow-sm">
+                        <i class="fa-solid fa-house-chimney"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 group-hover:text-pink-700 transition-colors">Passeios Residenciais</h4>
+                    <p class="text-xs text-gray-500 mt-1">Pequeno a médio porte, raízes contidas</p>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-pink-600 mt-3 uppercase tracking-wider"><i class="fa-solid fa-arrow-right"></i> Ver Espécies</span>
+                </div>
+
+                <!-- Card: Canteiros Centrais -->
+                <div onclick="openCatalogModal('canteiros')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-gray-200 shadow-sm hover:shadow-lg hover:border-amber-300 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-bl-full -mr-6 -mt-6 group-hover:bg-amber-100 transition-colors"></div>
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 text-2xl mb-3 group-hover:scale-110 transition-transform shadow-sm">
+                        <i class="fa-solid fa-road-spikes"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 group-hover:text-amber-700 transition-colors">Canteiros Centrais</h4>
+                    <p class="text-xs text-gray-500 mt-1">Resistentes ao estresse viário</p>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 mt-3 uppercase tracking-wider"><i class="fa-solid fa-arrow-right"></i> Ver Espécies</span>
+                </div>
+
+                <!-- Card: Praças e Parques -->
+                <div onclick="openCatalogModal('pracas')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-gray-200 shadow-sm hover:shadow-lg hover:border-emerald-300 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-bl-full -mr-6 -mt-6 group-hover:bg-emerald-100 transition-colors"></div>
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-2xl mb-3 group-hover:scale-110 transition-transform shadow-sm">
+                        <i class="fa-solid fa-tree-city"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 group-hover:text-emerald-700 transition-colors">Praças e Parques</h4>
+                    <p class="text-xs text-gray-500 mt-1">Grandes abóbadas, árvores clímax</p>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 mt-3 uppercase tracking-wider"><i class="fa-solid fa-arrow-right"></i> Ver Espécies</span>
+                </div>
+
+                <!-- Card: Fundo de Vale e APP -->
+                <div onclick="openCatalogModal('fundos')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-gray-200 shadow-sm hover:shadow-lg hover:border-cyan-300 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-cyan-50 rounded-bl-full -mr-6 -mt-6 group-hover:bg-cyan-100 transition-colors"></div>
+                    <div class="w-12 h-12 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-600 text-2xl mb-3 group-hover:scale-110 transition-transform shadow-sm">
+                        <i class="fa-solid fa-water"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 group-hover:text-cyan-700 transition-colors">Fundo de Vale e APP</h4>
+                    <p class="text-xs text-gray-500 mt-1">Autóctones ripárias, catálogo PMAT</p>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-cyan-600 mt-3 uppercase tracking-wider"><i class="fa-solid fa-arrow-right"></i> Ver Espécies</span>
+                </div>
+
+                <!-- Card: Rasteiras e Forrações -->
+                <div onclick="openCatalogModal('rasteiras')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-gray-200 shadow-sm hover:shadow-lg hover:border-lime-300 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-lime-50 rounded-bl-full -mr-6 -mt-6 group-hover:bg-lime-100 transition-colors"></div>
+                    <div class="w-12 h-12 rounded-xl bg-lime-50 flex items-center justify-center text-lime-600 text-2xl mb-3 group-hover:scale-110 transition-transform shadow-sm">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 group-hover:text-lime-700 transition-colors">Rasteiras e Forrações</h4>
+                    <p class="text-xs text-gray-500 mt-1">Pisoteio, permeabilidade e jardins de chuva</p>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-lime-600 mt-3 uppercase tracking-wider"><i class="fa-solid fa-arrow-right"></i> Ver Espécies</span>
+                </div>
+
+                <!-- Card: Arbustos e Delimitações -->
+                <div onclick="openCatalogModal('arbustos')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-gray-200 shadow-sm hover:shadow-lg hover:border-violet-300 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-violet-50 rounded-bl-full -mr-6 -mt-6 group-hover:bg-violet-100 transition-colors"></div>
+                    <div class="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600 text-2xl mb-3 group-hover:scale-110 transition-transform shadow-sm">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 group-hover:text-violet-700 transition-colors">Arbustos e Delimitações</h4>
+                    <p class="text-xs text-gray-500 mt-1">Canteiros, bordaduras e paisagismo delimitador</p>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-violet-600 mt-3 uppercase tracking-wider"><i class="fa-solid fa-arrow-right"></i> Ver Espécies</span>
+                </div>
+            </div>
+
+            <!-- Modal do Catálogo -->
+            <div id="catalog-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4" onclick="if(event.target===this) closeCatalogModal()">
+                <div id="catalog-modal-content" class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col transform scale-95 transition-transform duration-300 overflow-hidden">
+                    <!-- Header do Modal -->
+                    <div id="modal-header-bg" class="px-4 md:px-6 py-4 md:py-5 border-b flex justify-between items-center bg-gray-100">
+                        <div class="flex items-center gap-3">
+                            <div id="modal-icon" class="w-12 h-12 rounded-xl flex items-center justify-center text-xl md:text-2xl shadow-sm shrink-0"></div>
+                            <div>
+                                <h3 id="modal-title" class="text-xl md:text-2xl font-bold leading-tight"></h3>
+                                <p id="modal-desc" class="text-xs text-gray-600 mt-1 max-w-lg"></p>
+                            </div>
+                        </div>
+                        <button onclick="closeCatalogModal()" class="w-9 h-9 rounded-full bg-white/80 hover:bg-red-100 text-gray-500 hover:text-red-600 flex items-center justify-center transition-colors shadow-sm shrink-0">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+                    <!-- Busca e Filtros Rápidos -->
+                    <div class="px-4 md:px-6 py-3 border-b bg-gray-50/50">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                            <input type="text" id="catalog-search" placeholder="Filtrar espécies por nome, porte..." class="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-200 focus:border-emerald-400 focus:ring-1 focus:ring-emerald-200 outline-none text-sm transition-all">
+                        </div>
+                    </div>
+                    <!-- Filtros Rápidos Responsivos -->
+                    <div class="px-4 md:px-6 py-2.5 border-b bg-gray-50 flex flex-wrap gap-y-2 gap-x-4 text-xs items-center">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-gray-500 font-semibold shrink-0"><i class="fa-solid fa-up-down"></i> Porte:</span>
+                            <div class="flex gap-1" id="porte-filters">
+                                <button onclick="setFilter('porte', 'Todos')" id="btn-porte-Todos" class="filter-btn px-2.5 py-0.5 rounded bg-emerald-600 text-white font-bold transition-all shadow-sm">Todos</button>
+                                <button onclick="setFilter('porte', 'Pequeno')" id="btn-porte-Pequeno" class="filter-btn px-2.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 transition-all font-medium">Pequeno</button>
+                                <button onclick="setFilter('porte', 'Médio')" id="btn-porte-Médio" class="filter-btn px-2.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 transition-all font-medium">Médio</button>
+                                <button onclick="setFilter('porte', 'Grande')" id="btn-porte-Grande" class="filter-btn px-2.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 transition-all font-medium">Grande</button>
+                            </div>
+                        </div>
+                        <div class="h-4 w-px bg-gray-300 hidden md:block"></div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-gray-500 font-semibold shrink-0"><i class="fa-solid fa-leaf"></i> Origem / Status:</span>
+                            <div class="flex gap-1" id="origem-filters">
+                                <button onclick="setFilter('origem', 'Todos')" id="btn-origem-Todos" class="filter-btn px-2.5 py-0.5 rounded bg-emerald-600 text-white font-bold transition-all shadow-sm">Todos</button>
+                                <button onclick="setFilter('origem', 'Autóctone')" id="btn-origem-Autóctone" class="filter-btn px-2.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 transition-all font-medium">Autóctone</button>
+                                <button onclick="setFilter('origem', 'PMAT')" id="btn-origem-PMAT" class="filter-btn px-2.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 transition-all font-medium">Arthur Thomas (PMAT)</button>
+                                <button onclick="setFilter('origem', 'Ameaçada')" id="btn-origem-Ameaçada" class="filter-btn px-2.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 transition-all font-medium">Ameaçada</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Grid de espécies -->
+                    <div class="flex-1 overflow-y-auto custom-scroll p-4 md:p-6">
+                        <div id="modal-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- JS irá preencher -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+
+
+                <!-- ================= ABA 6: SIMULADOR ================= -->
+
+        
+        <section id="tab-simulador" class="tab-content hidden animate-fade-in">
+            <div class="mb-8 prose max-w-none text-center">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Simulador: Chave Arborizar</h2>
+                <p class="text-gray-600 text-lg">Descubra instantaneamente o tipo de árvore e canteiro ideais para sua calçada usando a lógica do Manual Técnico de Arborização Urbana.</p>
+            </div>
+
+            <div class="max-w-2xl mx-auto bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-6 text-white text-center">
+                    <i class="fa-solid fa-calculator text-4xl mb-3 opacity-90"></i>
+                    <h3 class="text-xl font-bold">Diagnóstico de Viabilidade</h3>
+                </div>
+                
+                <div class="p-6 md:p-8 space-y-6">
+                    <!-- Pergunta 1 -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2"><i class="fa-solid fa-ruler text-emerald-500 mr-1"></i> 1. Qual a largura total da calçada (do meio-fio ao muro)?</label>
+                        <select id="sim-largura" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option value="">Selecione...</option>
+                            <option value="menor2">Menor que 2,00 m</option>
+                            <option value="2a299">De 2,00 m a 2,99 m</option>
+                            <option value="3a349">De 3,00 m a 3,49 m</option>
+                            <option value="35a699">De 3,50 m a 6,99 m</option>
+                            <option value="maior7">7,00 m ou mais</option>
+                        </select>
+                    </div>
+
+                    <!-- Pergunta 2 -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2"><i class="fa-solid fa-bolt text-emerald-500 mr-1"></i> 2. Existe rede elétrica aérea no mesmo lado da rua?</label>
+                        <select id="sim-eletrica" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option value="">Selecione...</option>
+                            <option value="ausente">Ausente (Não há postes de energia do meu lado)</option>
+                            <option value="compacta_isolada">Rede Compacta Isolada (cabos juntos e encapados)</option>
+                            <option value="compacta_nao">Rede Compacta Não Isolada</option>
+                            <option value="convencional">Rede Convencional (fios separados e nus)</option>
+                        </select>
+                    </div>
+
+                    <!-- Pergunta 3 -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2"><i class="fa-solid fa-house text-emerald-500 mr-1"></i> 3. A edificação possui recuo (área frontal livre) em relação à calçada?</label>
+                        <div class="flex gap-4">
+                            <label class="flex-1 border border-gray-200 rounded-xl p-3 flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
+                                <input type="radio" name="sim-recuo" value="sim" class="text-emerald-600 focus:ring-emerald-500">
+                                <span class="text-sm font-medium">Sim, com recuo</span>
+                            </label>
+                            <label class="flex-1 border border-gray-200 rounded-xl p-3 flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
+                                <input type="radio" name="sim-recuo" value="nao" class="text-emerald-600 focus:ring-emerald-500">
+                                <span class="text-sm font-medium">Não possui recuo</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Pergunta 4 -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2"><i class="fa-solid fa-road text-emerald-500 mr-1"></i> 4. Qual o tipo predominante de tráfego na faixa de rolamento?</label>
+                        <div class="flex gap-4">
+                            <label class="flex-1 border border-gray-200 rounded-xl p-3 flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
+                                <input type="radio" name="sim-viario" value="passeio" class="text-emerald-600 focus:ring-emerald-500">
+                                <span class="text-sm font-medium">Veículos de Passeio</span>
+                            </label>
+                            <label class="flex-1 border border-gray-200 rounded-xl p-3 flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
+                                <input type="radio" name="sim-viario" value="onibus" class="text-emerald-600 focus:ring-emerald-500">
+                                <span class="text-sm font-medium">Corredor/Caminhões</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Observações Extras -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2"><i class="fa-solid fa-comment-dots text-emerald-500 mr-1"></i> Contexto Extra (Opcional)</label>
+                        <textarea id="sim-obs" rows="2" placeholder="Ex: Há uma galeria de águas pluviais a 1 metro. O terreno tem forte declive." class="w-full border border-gray-300 rounded-xl p-3 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-colors resize-none text-sm"></textarea>
+                        <p class="text-[10px] text-gray-500 mt-1">Adicione qualquer detalhe técnico ou preferência para a IA considerar no laudo.</p>
+                    </div>
+
+                    <button onclick="calcularSimulador()" class="w-full bg-gray-900 text-white font-bold py-4 rounded-xl hover:bg-gray-800 transition-colors shadow-md mt-4">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Analisar Viabilidade
+                    </button>
+
+                    <!-- Resultado -->
+                    <div id="simulador-resultado" class="hidden mt-6 p-5 rounded-2xl border transition-all duration-300 animate-fade-in">
+                        <!-- Conteúdo injetado via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+
+
+    </main>
+
+
+
+    <footer class="bg-gray-900 text-gray-400 py-6 text-center text-sm mt-auto">
+
+        <p>Baseado no Plano Diretor de Arborização (Lei nº 11.996/2013) e normativas IPPUL do Município de Londrina, Paraná.</p>
+
+    </footer>
+
+
+
+    <script>
+        // Renderizar o grafico Chart.js
+        function renderChart() {
+
+            try {
+
+                if (typeof Chart === 'undefined') {
+
+                    console.error("Chart.js não carregado.");
+
+                    document.getElementById('error-log').innerHTML += "Erro: Chart.js não está disponível.<br>";
+
+                    return;
+
+                }
+
+                const canvas = document.getElementById('chartOrigem');
+
+                if(!canvas) return;
+
+                const ctx = canvas.getContext('2d');
+
+            
+
+                new Chart(ctx, {
+
+                    type: 'doughnut',
+
+                    data: {
+
+                        labels: ['Nativas de Londrina/PMAT (67,6%)', 'Nativas do Paraná (13,5%)', 'Nativas do Brasil (10,8%)', 'Exóticas Adaptadas (8,1%)'],
+
+                        datasets: [{
+
+                            data: [67.6, 13.5, 10.8, 8.1],
+
+                            backgroundColor: ['#047857', '#34D399', '#F59E0B', '#8B5CF6'],
+
+                            borderWidth: 0,
+
+                            hoverOffset: 4
+
+                        }]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        cutout: '70%',
+
+                        plugins: {
+
+                            legend: { display: false },
+
+                            tooltip: {
+
+                                callbacks: {
+
+                                    label: function(context) {
+
+                                        return ' ' + context.label + ': ' + context.raw + '%';
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            } catch (error) {
+
+                console.error("Erro ao renderizar gráfico:", error);
+
+                document.getElementById('error-log').innerHTML += "Erro no Gráfico: " + error.message + "<br>";
+
+            }
+
+        }
+
+        // Inicializacao
+        window.onload = () => {
+
+            renderChart();
+
+        };
+
+
+
+
+
+
+
+
+
+        // Adicionando funcionalidade de estilo e animação
+
+        const style = document.createElement('style');
+
+        style.textContent = `
+
+            @keyframes fadeIn {
+
+                from { opacity: 0; transform: translateY(10px); }
+
+                to { opacity: 1; transform: translateY(0); }
+
+            }
+
+            .animate-fade-in {
+
+                animation: fadeIn 0.4s ease-out forwards;
+
+            }
+
+        `;
+
+        document.head.appendChild(style);
+
+
+
+        // Lógica do Chat IA (via proxy seguro no servidor)
+
+        const speciesDatabase = {
+
+            residencial: {
+
+                title: "Catálogo: Passeios Residenciais",
+
+                icon: '<i class="fa-solid fa-house-chimney"></i>',
+
+                textColor: "text-pink-900",
+
+                iconColor: "text-pink-600 bg-pink-50/80",
+
+                bgHeader: "bg-gradient-to-r from-pink-100 to-pink-50",
+
+                desc: "Recomendação de espécies de pequeno a médio porte. Possuem raízes contidas e folhagens ornamentais que interferem minimamente com o recuo de garagens.",
+
+                species: [
+
+                    { name: "Jasmin Manga", sci: "Plumeria rubra", type: "Pequeno Porte", detail: "Flores perfumadas, folhas largas decíduas. Excelente tolerância ao sol pleno e estiagem." },
+
+                    { name: "Astrapeia-rosa", sci: "Dombeya wallichii", type: "Pequeno Porte", detail: "Flores exuberantes e pendentes rosadas no inverno. Crescimento rápido e alto valor ornamental." },
+
+                    { name: "Hibisco", sci: "Hibiscus sinensis", type: "Pequeno Porte", detail: "Floração contínua o ano todo. Planta rústica de fácil manutenção que atrai polinizadores." },
+
+                    { name: "Pata-de-Vaca", sci: "Bauhinia variegata", type: "Médio Porte", detail: "Flores delicadas semelhantes a orquídeas. Possui raiz pivotante ideal para não arrebentar calçadas." },
+
+                    { name: "Quaresmeira", sci: "Tibouchina granulosa", type: "Médio Porte", detail: "Floração roxa ou rosa intensa duas vezes ao ano. Raízes bem contidas e profundas." },
+
+                    { name: "Aroeira Salsa", sci: "Schinus molle", type: "Médio Porte", detail: "Autóctone com folhagem fina e arquitetura pendente (chorona), incrivelmente resistente à seca." },
+
+                    { name: "Manacá-da-Serra", sci: "Tibouchina mutabilis", type: "Pequeno Porte", detail: "Alóctone nativa do Brasil. Floração exuberante que muda de cor do branco ao roxo. Crescimento rápido e ótimo para fiação elétrica." },
+
+                    { name: "Carobinha", sci: "Jacaranda puberola", type: "Pequeno Porte", detail: "Autóctone, floração roxa de rápido crescimento. Porte seguro para calçadas estreitas com fiação." },
+
+                    { name: "Cafezeiro do Mato", sci: "Casearia sylvestris", type: "Pequeno Porte", detail: "Autóctone de porte baixo e crescimento moderado. Copa pequena e perene." },
+
+                    { name: "Cerejeira do Japão", sci: "Prunus campanulata", type: "Pequeno Porte", detail: "Famosa floração rosada efêmera no final do inverno. Crescimento moderado, exige poda de condução." },
+
+                    { name: "Escova de Garrafa", sci: "Callistemon viminalis", type: "Pequeno Porte", detail: "Inflorescências vermelhas que lembram escovas. Copa chorona elegante que atrai muitos beija-flores." },
+
+                    { name: "Resedá", sci: "Lagerstroemia indica", type: "Pequeno Porte", detail: "Porte reduzido (4-6m) e copa permeável que não oclui luminárias. Ideal para calçadas com postes e fiação." },
+
+                    { name: "Ipê-mirim", sci: "Handroanthus chrysotrichus", type: "Pequeno/Médio", detail: "Porte compacto (6-8m) ideal para complementar arborização em passeios com fiação sem exigir podas drásticas." },
+
+                    { name: "Caliandra", sci: "Calliandra tweedii", type: "Pequeno Porte", detail: "Nativa do PR. 2 a 3m. Ideal para jardins, taludes e rotatórias. Evitar solos encharcados." },
+
+                    { name: "Aroeira-mansa", sci: "Schinus lentiscifolius", type: "Pequeno Porte", detail: "Nativa do Brasil. 4 a 8m. Ruas arborizadas, praças e recuperação ambiental." },
+
+                    { name: "Pata-de-vaca (Nativa)", sci: "Bauhinia forficata", type: "Médio Porte", detail: "Nativa de Londrina. 6 a 10m. Ruas arborizadas e jardins residenciais. Proibido em calçadas muito estreitas." }
+
+                ]
+
+            },
+
+            canteiros: {
+
+                title: "Catálogo: Canteiros Centrais",
+
+                icon: '<i class="fa-solid fa-road-spikes"></i>',
+
+                textColor: "text-amber-900",
+
+                iconColor: "text-amber-600 bg-amber-50/80",
+
+                bgHeader: "bg-gradient-to-r from-amber-100 to-amber-50",
+
+                desc: "Espécies resilientes ao intenso estresse hídrico/térmico das pistas. Possuem arquitetura colunar (vertical) ou são facilmente aparáveis para não obstruir o trânsito.",
+
+                species: [
+
+                    { name: "Resedá Gigante", sci: "Lagerstroemia speciosa", type: "Médio Porte", detail: "Flores crespas em cachos piramidais. Copa arredondada densa que promove sombreamento isolado." },
+
+                    { name: "Falso Barbatimão", sci: "Cassia leptophylla", type: "Médio Porte", detail: "Floração amarela esplêndida no verão. Possui copa densa que bloqueia ofuscamentos de pistas opostas." },
+
+                    { name: "Ipê Amarelo", sci: "Tabebuia chrysotricha", type: "Médio Porte", detail: "O clássico brasileiro. Floração amarela intensa após derrubar todas as folhas durante a seca extrema." },
+
+                    { name: "Ipê Verde", sci: "Cybistax antisyphilitica", type: "Médio Porte", detail: "Flores verde-claras extremamente discretas e copa perene. Uma das melhores adaptações ao ambiente viário." },
+
+                    { name: "Oiti", sci: "Licania tomentosa", type: "Médio/Grande", detail: "Folhagem verde-escura constante o ano inteiro. Produz uma sombra maciça, ideal para ilhas de calor." },
+
+                    { name: "Cássia-aleluia", sci: "Senna multijuga", type: "Médio Porte", detail: "Floração amarela abundante marcando o final do verão. Rápido estabelecimento em canteiros perturbados." },
+
+                    { name: "Pata-de-vaca Orquídea", sci: "Bauhinia blakeana", type: "Médio Porte", detail: "Variedade estéril, não produz frutos em formato de vagem (não gera sujeira asfáltica). Flores purpúreas." },
+
+                    { name: "Alecrim de Campinas", sci: "Holocalyx balansae", type: "Grande Porte", detail: "Copa muito perene e folhagem espessa. Excelente para barreiras visuais e sonoras em corredores expressos. <span class='inline-block ml-2 px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded shadow-sm' title='Ocorrência natural comprovada no Parque Municipal Arthur Thomas'><i class='fa-solid fa-leaf mr-1'></i> PMAT</span>" }
+
+                ,
+
+                    { name: "Açoita cavalo", sci: "Luehea divaricata", type: "Médio Porte", detail: "Autóctone de rápido crescimento. Requer canteiros maiores. Madeira flexível." },
+
+                    { name: "Pitangueira", sci: "Eugenia uniflora", type: "Médio Porte", detail: "Autóctone com frutos silvestres comestíveis. Crescimento moderado, atrai avifauna e forma copa densa." },
+
+                    { name: "Ipê-mirim (Nativo)", sci: "Tecoma stans", type: "Pequeno Porte", detail: "Estrangeira. 3 a 4m. Canteiros centrais e rotatórias. Proibido em áreas de preservação e residenciais." },
+
+                    { name: "Resedá-lilás", sci: "Lagerstroemia indica", type: "Pequeno Porte", detail: "Estrangeira. 4 a 6m. Canteiros, praças, rotatórias. Proibido em áreas de restauração ecológica." }
+
+                ]
+
+            },
+
+            pracas: {
+
+                title: "Catálogo: Praças e Parques",
+
+                icon: '<i class="fa-solid fa-tree-city"></i>',
+
+                textColor: "text-emerald-900",
+
+                iconColor: "text-emerald-600 bg-emerald-50/80",
+
+                bgHeader: "bg-gradient-to-r from-emerald-100 to-emerald-50",
+
+                desc: "A ausência de restrição de raízes e fiação permite abrigar as monumentais árvores clímax. Formam grandes abóbadas que reduzem a sensação térmica em até 10°C.",
+
+                species: [
+
+                    { name: "Jatobá Roxo", sci: "Peltogyne confertiflora", type: "Grande Porte", detail: "Fuste (tronco) largo e imponente com folhagem verde brilhante. Madeira nobre regional histórica." },
+
+                    { name: "Pau-ferro", sci: "Caesalpinia ferrea", type: "Grande Porte", detail: "Tronco escultural liso e malhado que descama naturalmente. Proporciona sombra ampla, fresca e horizontal." },
+
+                    { name: "Ipê Branco", sci: "Tabebuia roseo-alba", type: "Grande Porte", detail: "Floração efêmera e contrastante (branca como neve) que ocorre no auge da seca. Árvore majestosa." },
+
+                    { name: "Jacarandá Roxo", sci: "Jacaranda mimosifolia", type: "Grande Porte", detail: "Famosa floração lilás persistente. Copa possui textura fina, leve e delgada, filtrando bem a luz solar." },
+
+                    { name: "Pau-marfim", sci: "Balfourodendron riedelianum", type: "Grande Porte", detail: "Nativa regional exuberante, catalogada no Parque Arthur Thomas. Importante para a conservação da genética local. <span class='inline-block ml-2 px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded shadow-sm' title='Ocorrência natural comprovada no Parque Municipal Arthur Thomas'><i class='fa-solid fa-leaf mr-1'></i> PMAT</span>", threatened: true },
+
+                    { name: "Guaritá", sci: "Astronium graveolens", type: "Grande Porte", detail: "Árvore clímax da floresta estacional local. Apresenta madeira nobre e possui altíssima importância ecológica. <span class='inline-block ml-2 px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded shadow-sm' title='Ocorrência natural comprovada no Parque Municipal Arthur Thomas'><i class='fa-solid fa-leaf mr-1'></i> PMAT</span>", threatened: true },
+
+                    { name: "Sibipiruna", sci: "Caesalpinia peltophoroides", type: "Grande Porte", detail: "Copa arredondada de ramificação densa (formato guarda-sol gigante). Floresce em cachos amarelos." },
+
+                    { name: "Canafístula", sci: "Peltophorum dubium", type: "Grande Porte", detail: "Árvore frondosa nativa de crescimento rápido. Floração amarela deslumbrante no topo da abóbada. <span class='inline-block ml-2 px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded shadow-sm' title='Ocorrência natural comprovada no Parque Municipal Arthur Thomas'><i class='fa-solid fa-leaf mr-1'></i> PMAT</span>" },
+
+                    { name: "Flamboyant", sci: "Delonix regia", type: "Grande Porte", detail: "Copa tabular espetacular que cobre vastos raios laterais. Flores vermelhas. Uso exclusivo em áreas abertas." }
+
+                ,
+
+                    { name: "Cabreúva", sci: "Myrocarpus frondosus", type: "Grande Porte", detail: "Autóctone de grande porte e crescimento rápido. Madeira nobre, exige calçadas ou canteiros largos sem fiação." },
+
+                    { name: "Dedaleiro", sci: "Lafoensia pacari", type: "Grande Porte", detail: "Autóctone de rápido crescimento. Floração branca perfumada que atrai morcegos polinizadores." },
+
+                    { name: "Ipê roxo", sci: "Tabebuia avellanedae", type: "Grande Porte", detail: "Autóctone imponente de crescimento moderado. A floração roxa intensa no inverno é um espetáculo urbano." },
+
+                    { name: "Uvaia", sci: "Eugenia pyriformis", type: "Médio Porte", detail: "Nativa de Londrina. 6 a 10m. Bosques, fundos de vale e pomares urbanos. Proibido sob rede elétrica." },
+
+                    { name: "Jabuticabeira", sci: "Plinia trunciflora", type: "Médio Porte", detail: "Nativa do PR. 6 a 10m. Parques, pomares urbanos. Proibido em intenso fluxo de pedestres (queda de frutos)." },
+
+                    { name: "Guabiroba", sci: "Campomanesia xanthocarpa", type: "Médio Porte", detail: "Nativa de Londrina. 8 a 15m. Pomares urbanos e parques. Evitar locais secos e fluxo intenso." },
+
+                    { name: "Canjerana", sci: "Cabralea canjerana", type: "Grande Porte", detail: "Nativa de Londrina. 10 a 20m. Parques, bosques, grandes praças." },
+
+                    { name: "Ipê-rosa", sci: "Handroanthus heptaphyllus", type: "Grande Porte", detail: "Nativa de Londrina. 15 a 30m. Avenidas largas, recuperação ambiental. Proibido sob fiação elétrica." }
+
+                ]
+
+            },
+
+            fundos: {
+
+                title: "Catálogo: Fundo de Vale e APP",
+
+                icon: '<i class="fa-solid fa-water"></i>',
+
+                textColor: "text-cyan-900",
+
+                iconColor: "text-cyan-600 bg-cyan-50/80",
+
+                bgHeader: "bg-gradient-to-r from-cyan-100 to-cyan-50",
+
+                desc: "Listagem focada em espécies estritamente autóctones, ripárias e pioneiras. Cruciais para contenção estrutural de encostas e proteção dos lençóis freáticos de Londrina.",
+
+                species: [
+
+                    { name: "Peroba Rosa", sci: "Aspidosperma polyneuron", type: "Grande (Clímax)", detail: "O grande símbolo botânico histórico do Norte do PR. Espécie clímax de vida longa que domina o dossel. <span class='inline-block ml-2 px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded shadow-sm' title='Ocorrência natural comprovada no Parque Municipal Arthur Thomas'><i class='fa-solid fa-leaf mr-1'></i> PMAT</span>" },
+
+                    { name: "Bracatinga", sci: "Mimosa scabrella", type: "Média (Pioneira)", detail: "Leguminosa de crescimento rapidíssimo. Essencial para colonizar e recuperar solos degradados pós-enchentes." },
+
+                    { name: "Açoita-Cavalo", sci: "Luehea divaricata", type: "Médio Porte", detail: "Árvore rústica folhuda que exige alta umidade no solo. Perfeita para ancorar mecanicamente beiras de rios. <span class='inline-block ml-2 px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded shadow-sm' title='Ocorrência natural comprovada no Parque Municipal Arthur Thomas'><i class='fa-solid fa-leaf mr-1'></i> PMAT</span>" },
+
+                    { name: "Caroba", sci: "Jacaranda micrantha", type: "Grande Porte", detail: "Nativa perenifólia florífera (roxo-escuro). Essencial para iniciar a recomposição diversificada do sub-bosque." },
+
+                    { name: "Rabo-de-Bugio", sci: "Lonchocarpus muehlbergianus", type: "Grande Porte", detail: "Espécie autóctone identificada no P. M. Arthur Thomas. Raízes fortes para estabilização profunda de encostas e margens. <span class='inline-block ml-2 px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded shadow-sm' title='Ocorrência natural comprovada no Parque Municipal Arthur Thomas'><i class='fa-solid fa-leaf mr-1'></i> PMAT</span>", threatened: true },
+
+                    { name: "Ingá do Brejo", sci: "Inga vera", type: "Médio Porte", detail: "Suporta prolongadas inundações radiculares. Fixa nitrogênio no solo e seus frutos nutrem peixes e pássaros." },
+
+                    { name: "Louro-Pardo", sci: "Cordia trichotoma", type: "Grande Porte", detail: "Tronco ereto e folhas aromáticas/ásperas. Espécie de sucessão secundária que consolida a floresta. <span class='inline-block ml-2 px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded shadow-sm' title='Ocorrência natural comprovada no Parque Municipal Arthur Thomas'><i class='fa-solid fa-leaf mr-1'></i> PMAT</span>" },
+
+                    { name: "Sabão-de-soldado", sci: "Sapindus saponaria", type: "Médio Porte", detail: "Alta sobrevivência nas matas ciliares. Seus frutos ricos em saponina produzem espuma natural quando agitados." }
+
+                ]
+
+            },
+
+            rasteiras: {
+
+                title: "Catálogo: Rasteiras e Forrações",
+
+                icon: '<i class="fa-solid fa-seedling"></i>',
+
+                textColor: "text-lime-900",
+
+                iconColor: "text-lime-600 bg-lime-50/80",
+
+                bgHeader: "bg-gradient-to-r from-lime-100 to-lime-50",
+
+                desc: "Espécies rasteiras e herbáceas indicadas para áreas de circulação, controle de pisoteio, biovaletas e jardins de chuva.",
+
+                species: [
+
+                    { name: "Grama-batatais", sci: "Paspalum notatum", type: "Rasteira", detail: "Nativa, extremamente rústica. Indicada para áreas de circulação e canteiros por suportar intenso pisoteio." },
+
+                    { name: "Grama-missioneira", sci: "Axonopus fissifolius", type: "Rasteira", detail: "Forma um tapete denso que suporta pisoteio constante e ajuda no controle de erosão pluvial." },
+
+                    { name: "Amendoim-forrageiro", sci: "Arachis repens", type: "Rasteira", detail: "Floração amarela miúda. Excelente para jardins de chuva e áreas permeáveis, favorecendo fortemente a drenagem." },
+
+                    { name: "Trevo-azedo", sci: "Oxalis bipartita", type: "Rasteira", detail: "Pequena e rústica, perfeitamente adaptada para compor jardins de chuva e calçadas ecológicas." },
+
+                    { name: "Phyla", sci: "Phyla nodiflora", type: "Rasteira", detail: "Rápido fechamento de solo, retém umidade profunda e ajuda a escoar águas pluviais de forma eficiente." },
+
+                    { name: "Dinheiro-em-penca", sci: "Callisia repens", type: "Rasteira", detail: "Perfeita para preencher espaços, atuar em jardins de chuva e favorecer a permeabilidade local em canteiros." },
+
+                    { name: "Trapoeraba-Azul", sci: "Commelina erecta", type: "Rasteira", detail: "Nativa de Londrina. Fundos de vale, jardins de chuva, áreas úmidas. Evitar áreas secas e pisoteio." }
+
+                ]
+
+            },
+
+            arbustos: {
+
+                title: "Catálogo: Arbustos e Delimitações",
+
+                icon: '<i class="fa-solid fa-leaf"></i>',
+
+                textColor: "text-violet-900",
+
+                iconColor: "text-violet-600 bg-violet-50/80",
+
+                bgHeader: "bg-gradient-to-r from-violet-100 to-violet-50",
+
+                desc: "Espécies arbustivas de pequeno a grande porte recomendadas para delimitação, bordaduras, margens florestais e recuperação ambiental.",
+
+                species: [
+
+                    { name: "Camarão-vermelho", sci: "Justicia carnea", type: "Pequeno Porte", detail: "Nativa do Brasil. Até 1m. Ideal para canteiros, praças e sob arborização. Evitar sol pleno e áreas secas." },
+
+                    { name: "Veludinho", sci: "Ruellia brevifolia", type: "Pequeno Porte", detail: "Nativa de Londrina. Até 1m. Ideal para canteiros e bordaduras. Evitar áreas de pisoteio." },
+
+                    { name: "Caeté", sci: "Calathea communis", type: "Pequeno Porte", detail: "Nativa do PR. Até 1m. Excelente para fundos de vale, parques e bosques sombreados." },
+
+                    { name: "Cafezinho-do-mato", sci: "Psychotria carthagenensis", type: "Médio Porte", detail: "Nativa de Londrina. Até 2m. Recomendado para fundos de vale, parques e praças arborizadas." },
+
+                    { name: "Cambará", sci: "Lantana fucata", type: "Médio Porte", detail: "Nativa de Londrina. Até 2m. Áreas de recuperação, margens florestais. Proibido em espaço residencial." },
+
+                    { name: "Pavonia", sci: "Pavonia sepium", type: "Médio Porte", detail: "Nativa do PR. Até 2m. Canteiros, praças, taludes e áreas de recuperação ambiental." },
+
+                    { name: "Jacobina-vermelha", sci: "Justicia brasiliana", type: "Grande Porte", detail: "Nativa do Brasil. 3 a 5m. Canteiros, praças, jardins de polinizadores. Evitar solos encharcados." },
+
+                    { name: "Araçá", sci: "Psidium cattleyanum", type: "Grande Porte", detail: "Nativa de Londrina. 3 a 6m. Parques, áreas residenciais, pomares urbanos. Proibido sob fiação." },
+
+                    { name: "Cambuí", sci: "Myrciaria tenella", type: "Grande Porte", detail: "Nativa de Londrina. 3 a 6m. Parques, pomares urbanos, áreas de preservação." }
+
+                ]
+
+            }
+
+        };
+
+
+
+        let activePorteFilter = 'Todos';
+        let activeOrigemFilter = 'Todos';
+        let currentCategoryData = null;
+
+
+
+        function renderCatalogCards(speciesList) {
+
+            const grid = document.getElementById('modal-grid');
+
+            grid.innerHTML = '';
+
+            
+
+            if (speciesList.length === 0) {
+
+                grid.innerHTML = '<div class="col-span-full text-center py-8 text-gray-500"><i class="fa-solid fa-leaf text-3xl mb-2 opacity-50"></i><br>Nenhuma espécie encontrada.</div>';
+
+                return;
+
+            }
+
+
+
+            speciesList.forEach(sp => {
+
+                const card = document.createElement('div');
+
+                card.className = "bg-white p-5 rounded-2xl shadow-sm border border-gray-200 hover:shadow-md hover:border-gray-300 transition-all flex flex-col relative overflow-hidden group";
+
+                
+
+                let badgeHtml = '';
+
+                if (sp.threatened) {
+
+                    badgeHtml = `<div class="absolute top-0 right-0 bg-rose-500 text-white text-[9px] font-bold px-2 py-1 rounded-bl-lg shadow-sm flex items-center gap-1 z-10"><i class="fa-solid fa-triangle-exclamation"></i> Ameaçada (PR)</div>`;
+
+                }
+
+
+
+                card.innerHTML = `
+
+                    ${badgeHtml}
+
+                    <div class="flex justify-between items-start mb-1 gap-2 ${sp.threatened ? 'mt-3' : ''}">
+
+                        <h4 class="font-bold text-gray-800 text-base leading-tight group-hover:text-emerald-700 transition-colors">${sp.name}</h4>
+
+                        <span class="px-2 py-1 bg-slate-100 text-slate-600 text-[10px] uppercase tracking-wider font-bold rounded shrink-0">${sp.type}</span>
+
+                    </div>
+
+                    <p class="text-xs italic text-slate-500 mb-3 border-b border-slate-100 pb-2">${sp.sci}</p>
+
+                    <p class="text-sm text-gray-600 leading-relaxed flex-grow">${sp.detail}</p>
+
+                `;
+
+                grid.appendChild(card);
+
+            });
+
+        }
+
+
+
+        function openCatalogModal(categoryId) {
+
+            const data = speciesDatabase[categoryId];
+
+            if (!data) return;
+
+            currentCategoryData = data;
+
+
+
+            // Preencher cabeçalho customizado
+
+            const headerBg = document.getElementById('modal-header-bg');
+
+            headerBg.className = `px-4 md:px-6 py-4 md:py-5 border-b flex justify-between items-center ${data.bgHeader}`;
+
+            
+
+            const iconContainer = document.getElementById('modal-icon');
+
+            iconContainer.innerHTML = data.icon;
+
+            iconContainer.className = `w-12 h-12 rounded-xl flex items-center justify-center text-xl md:text-2xl shadow-sm shrink-0 ${data.iconColor}`;
+
+            
+
+            const titleElement = document.getElementById('modal-title');
+
+            titleElement.innerText = data.title;
+
+            titleElement.className = `text-xl md:text-2xl font-bold leading-tight ${data.textColor}`;
+
+            
+
+            document.getElementById('modal-desc').innerText = data.desc;
+
+
+
+            // Resetar variáveis de filtro
+            activePorteFilter = 'Todos';
+            activeOrigemFilter = 'Todos';
+
+            // Resetar estilos dos botões de filtro na interface
+            document.querySelectorAll('#porte-filters .filter-btn').forEach(btn => {
+                btn.className = "filter-btn px-2.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 transition-all font-medium";
+            });
+            const activePorteBtn = document.getElementById('btn-porte-Todos');
+            if (activePorteBtn) activePorteBtn.className = "filter-btn px-2.5 py-0.5 rounded bg-emerald-600 text-white font-bold transition-all shadow-sm";
+
+            document.querySelectorAll('#origem-filters .filter-btn').forEach(btn => {
+                btn.className = "filter-btn px-2.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 transition-all font-medium";
+            });
+            const activeOrigemBtn = document.getElementById('btn-origem-Todos');
+            if (activeOrigemBtn) activeOrigemBtn.className = "filter-btn px-2.5 py-0.5 rounded bg-emerald-600 text-white font-bold transition-all shadow-sm";
+
+            // Limpar campo de busca
+            const searchInput = document.getElementById('catalog-search'); if(searchInput) searchInput.value = '';
+
+            // Injetar os itens da grid
+            renderCatalogCards(data.species);
+
+
+
+            // Exibir o modal controlando opacidade e escala para transição suave
+
+            const modal = document.getElementById('catalog-modal');
+
+            const content = document.getElementById('catalog-modal-content');
+
+            
+
+            modal.classList.remove('hidden');
+
+            // Força o navegador a reconhecer a remoção do hidden antes da opacidade (reflow)
+
+            void modal.offsetWidth; 
+
+            
+
+            modal.classList.remove('opacity-0');
+
+            content.classList.remove('scale-95');
+
+            content.classList.add('scale-100');
+
+        }
+
+
+
+        // Lógica de busca em tempo real
+
+        const catalogSearch = document.getElementById('catalog-search');
+
+        function setFilter(type, value) {
+            if (type === 'porte') {
+                activePorteFilter = value;
+                document.querySelectorAll('#porte-filters .filter-btn').forEach(btn => {
+                    btn.className = "filter-btn px-2.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 transition-all font-medium";
+                });
+                const activeBtn = document.getElementById(`btn-porte-${value}`);
+                if (activeBtn) {
+                    activeBtn.className = "filter-btn px-2.5 py-0.5 rounded bg-emerald-600 text-white font-bold transition-all shadow-sm";
+                }
+            } else if (type === 'origem') {
+                activeOrigemFilter = value;
+                document.querySelectorAll('#origem-filters .filter-btn').forEach(btn => {
+                    btn.className = "filter-btn px-2.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 transition-all font-medium";
+                });
+                const activeBtn = document.getElementById(`btn-origem-${value}`);
+                if (activeBtn) {
+                    activeBtn.className = "filter-btn px-2.5 py-0.5 rounded bg-emerald-600 text-white font-bold transition-all shadow-sm";
+                }
+            }
+            applyAllFilters();
+        }
+
+        function applyAllFilters() {
+            if (!currentCategoryData) return;
+            const query = document.getElementById('catalog-search').value.toLowerCase();
+            
+            const filtered = currentCategoryData.species.filter(sp => {
+                const matchSearch = sp.name.toLowerCase().includes(query) || 
+                                    sp.sci.toLowerCase().includes(query) || 
+                                    sp.detail.toLowerCase().includes(query) ||
+                                    sp.type.toLowerCase().includes(query);
+                
+                let matchPorte = true;
+                if (activePorteFilter !== 'Todos') {
+                    matchPorte = sp.type.toLowerCase().includes(activePorteFilter.toLowerCase());
+                }
+                
+                let matchOrigem = true;
+                if (activeOrigemFilter === 'Autóctone') {
+                    matchOrigem = sp.detail.toLowerCase().includes('autóctone') || sp.detail.toLowerCase().includes('autóctones');
+                } else if (activeOrigemFilter === 'PMAT') {
+                    matchOrigem = sp.detail.toLowerCase().includes('pmat') || 
+                                  sp.detail.toLowerCase().includes('parque municipal arthur thomas') || 
+                                  sp.detail.toLowerCase().includes('arthur thomas');
+                } else if (activeOrigemFilter === 'Ameaçada') {
+                    matchOrigem = sp.threatened === true || 
+                                  sp.detail.toLowerCase().includes('ameaçada') || 
+                                  sp.detail.toLowerCase().includes('extinção') || 
+                                  sp.detail.toLowerCase().includes('ameaçadas');
+                }
+                
+                return matchSearch && matchPorte && matchOrigem;
+            });
+            
+            renderCatalogCards(filtered);
+        }
+
+        if (catalogSearch) {
+            catalogSearch.addEventListener('input', function(e) {
+                applyAllFilters();
+            });
+        }
+
+
+
+        function closeCatalogModal() {
+
+            const modal = document.getElementById('catalog-modal');
+
+            const content = document.getElementById('catalog-modal-content');
+
+            
+
+            // Reverter as classes de animação
+
+            modal.classList.add('opacity-0');
+
+            content.classList.remove('scale-100');
+
+            content.classList.add('scale-95');
+
+            
+
+            // Aguardar a transição CSS terminar antes de sumir com o display block
+
+            setTimeout(() => {
+
+                modal.classList.add('hidden');
+
+            }, 300); 
+
+        }
+
+
+
+        // Lógica do Simulador
+
+        // Lógica do Simulador (Refatorada com IA)
+        function fallbackSimulador(largura, eletrica, recuo, viario, resultBox) {
+            let bgClass = '';
+            let icon = '';
+            let title = '';
+            let desc = '';
+            let detalhes = '';
+            
+            if (largura === 'menor2') {
+                bgClass = 'bg-red-50 border-red-200 text-red-900';
+                icon = '<i class="fa-solid fa-ban text-red-500 text-3xl"></i>';
+                title = 'Plantio Não Recomendado';
+                desc = 'Calçadas com menos de 2,00m não devem possuir canteiros para não dificultar a mobilidade e acessibilidade.';
+                detalhes = 'Recomendamos verificar se é possível plantar dentro do limite do lote/imóvel ou solicitar à prefeitura avanço de calçada sobre o leito carroçável.';
+            } else {
+                let porteMax = '';
+                let canteiro = '';
+                
+                // 1. Largura da calçada define porte inicial e canteiro mínimo
+                if (largura === '2a299') { 
+                    porteMax = 'Pequeno'; 
+                    canteiro = 'Profundidade Mínima de 0,60m'; 
+                }
+                else if (largura === '3a349') { 
+                    porteMax = 'Médio'; 
+                    canteiro = '0,80m x 1,00m'; 
+                }
+                else if (largura === '35a699') { 
+                    porteMax = 'Médio a Grande'; 
+                    canteiro = '0,80m x 1,00m'; 
+                }
+                else { 
+                    porteMax = 'Grande'; 
+                    canteiro = '1,70m x 1,70m'; 
+                }
+
+                // 2. Fiação elétrica restringe o porte
+                let distEntreArvores = '10m (sem postes)';
+                if (eletrica === 'convencional' || eletrica === 'compacta_nao') {
+                    distEntreArvores = '5m (com postes)';
+                    if (porteMax.includes('Grande') || porteMax.includes('Médio')) {
+                        porteMax = 'Pequeno (ou Médio sob condução rigorosa)';
+                    }
+                } else if (eletrica === 'compacta_isolada') {
+                    distEntreArvores = '5m (com postes)';
+                    if (porteMax.includes('Grande')) porteMax = 'Médio';
+                }
+
+                // 3. Recuo e Via definem a arquitetura da copa
+                let arquitetura = 'Copa arredondada ou globosa permitida';
+                if (recuo === 'nao') {
+                    arquitetura = 'Copa colunar ou piramidal (ou com galhos conduzidos na fachada)';
+                }
+                if (viario === 'onibus') {
+                    arquitetura += ' - <br><strong>ATENÇÃO VIA:</strong> Exige fuste alto (Primeiro galho livre de ramos até 1,80m a 4,5m dependendo do tipo) para evitar o tráfego pesado.';
+                }
+
+                bgClass = 'bg-emerald-50 border-emerald-200 text-emerald-900';
+                icon = '<i class="fa-solid fa-tree text-emerald-500 text-3xl"></i>';
+                title = `Recomendação: Porte ${porteMax}`;
+                desc = 'Baseado no Manual de Arborização de Londrina, este é o limite técnico sugerido para preservar as estruturas urbanas.';
+                detalhes = `
+                    <ul class="list-disc pl-4 mt-2 space-y-2 text-sm">
+                        <li><strong>Canteiro:</strong> Dimensão ${canteiro}. Deve estar no nível da calçada, sem muretas. Cova central de 0,60x0,60x0,60m.</li>
+                        <li><strong>Arquitetura da Copa:</strong> ${arquitetura}</li>
+                        <li><strong>Plantio:</strong> Muda mín. 2,20m de altura e 3cm DAP. Afastar eixo da árvore 0,55m do meio-fio. Usar tutor por 2 anos.</li>
+                        <li><strong>Distâncias Mínimas:</strong>
+                            <ul class="list-disc pl-4 mt-1 text-xs">
+                                <li>Entre árvores: ${distEntreArvores}</li>
+                                <li>Guia rebaixada / Caixas de inspeção / Guaritas: 2m</li>
+                                <li>Hidrante: 3m | Boca de Lobo: 4m</li>
+                                <li>Esquina com semáforo: 9m | Esquina sem semáforo: 7m</li>
+                                <li>Tubulações pluviais / Ductos subterrâneos: 1m</li>
+                            </ul>
+                        </li>
+                    </ul>
+                `;
+            }
+
+            resultBox.className = `mt-6 p-5 rounded-2xl border transition-all duration-300 animate-fade-in flex gap-4 items-start ${bgClass}`;
+            resultBox.innerHTML = `
+                <div class="mt-1 shrink-0">${icon}</div>
+                <div>
+                    <h4 class="font-bold text-lg mb-1">${title}</h4>
+                    <p class="text-sm opacity-90 leading-relaxed">${desc}</p>
+                    <div class="text-xs font-medium mt-3 bg-white/50 p-3 rounded-lg border border-white/40 shadow-sm text-gray-800">
+                        ${detalhes}
+                    </div>
+                </div>
+            `;
+            
+            resultBox.classList.remove('hidden');
+        }
+
+        async function calcularSimulador() {
+            const largura = document.getElementById('sim-largura').value;
+            const eletrica = document.getElementById('sim-eletrica').value;
+            const recuoRadio = document.querySelector('input[name="sim-recuo"]:checked');
+            const viarioRadio = document.querySelector('input[name="sim-viario"]:checked');
+            const obsValue = document.getElementById('sim-obs').value.trim();
+            
+            const resultBox = document.getElementById('simulador-resultado');
+            
+            if (!largura || !eletrica || !recuoRadio || !viarioRadio) {
+                alert('Por favor, responda todas as 4 perguntas principais para usar a Chave Arborizar.');
+                return;
+            }
+            
+            const recuo = recuoRadio.value;
+            const viario = viarioRadio.value;
+            
+            // UI de carregamento
+            resultBox.className = "mt-6 p-8 rounded-2xl border transition-all duration-300 animate-fade-in bg-gray-50 border-gray-200 flex flex-col items-center justify-center text-center";
+            resultBox.innerHTML = `
+                <i class="fa-solid fa-circle-notch fa-spin text-4xl text-emerald-600 mb-4"></i>
+                <h4 class="font-bold text-gray-800 text-lg">Processando normativas...</h4>
+                <p class="text-sm text-gray-500 mt-1">Gerando Laudo Técnico IPPUL</p>
+            `;
+            resultBox.classList.remove('hidden');
+
+            let porteMax = '';
+            let canteiro = '';
+            
+            if (largura === 'menor2') {
+                porteMax = 'Não Recomendado (Calçada Menor que 2m)';
+                canteiro = 'Nenhum';
+            } else {
+                if (largura === '2a299') { porteMax = 'Pequeno'; canteiro = 'Profundidade Mínima de 0,60m'; }
+                else if (largura === '3a349') { porteMax = 'Médio'; canteiro = '0,80m x 1,00m'; }
+                else if (largura === '35a699') { porteMax = 'Médio a Grande'; canteiro = '0,80m x 1,00m'; }
+                else { porteMax = 'Grande'; canteiro = '1,70m x 1,70m'; }
+
+                if (eletrica === 'convencional' || eletrica === 'compacta_nao') {
+                    if (porteMax.includes('Grande') || porteMax.includes('Médio')) porteMax = 'Pequeno (ou Médio sob condução rigorosa)';
+                } else if (eletrica === 'compacta_isolada') {
+                    if (porteMax.includes('Grande')) porteMax = 'Médio';
+                }
+            }
+            
+            const txtLargura = document.querySelector(`#sim-largura option[value="${largura}"]`).text;
+            const txtEletrica = document.querySelector(`#sim-eletrica option[value="${eletrica}"]`).text;
+            const txtRecuo = recuo === 'sim' ? 'Sim, com recuo' : 'Não possui recuo';
+            const txtViario = viario === 'passeio' ? 'Veículos de Passeio' : 'Corredor/Caminhões';
+            
+            const txtObs = obsValue ? ` Informações e contexto adicionais informados pelo usuário: "${obsValue}".` : '';
+
+            // Engenharia de prompt oculto (Internal Prompting)
+            const internalPrompt = `[LAUDO TÉCNICO] Atue como um analista urbano do IPPUL. Recebi um pedido de viabilidade de plantio com os seguintes dados: Calçada de Largura ${txtLargura}, Fiação ${txtEletrica}, Recuo ${txtRecuo}, Via ${txtViario}. Pelas regras, o canteiro será de Área ${canteiro}, e a árvore deverá ser de Porte ${porteMax}.${txtObs} Elabore um Parecer Técnico formal de 3 parágrafos, justificando essa escolha com base nas exigências de acessibilidade, infraestrutura subterrânea e segurança da fiação. Use tom impessoal, técnico e assertivo.`;
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: internalPrompt })
+                });
+                
+                if (response.ok) {
+                    resultBox.className = "mt-6 p-8 rounded-xl border-l-8 border-l-emerald-700 bg-white shadow-lg transition-all duration-300 animate-fade-in";
+                    resultBox.innerHTML = `
+                        <div class="border-b-2 border-gray-200 pb-4 mb-6 flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-2xl text-gray-900 uppercase tracking-tight" style="font-family: Georgia, serif;">Laudo Técnico de Arborização</h3>
+                                <p class="text-sm text-gray-500 font-bold uppercase tracking-wider mt-1">Instituto de Pesquisa e Planejamento Urbano de Londrina</p>
+                            </div>
+                            <i class="fa-solid fa-stamp text-4xl text-emerald-700 opacity-20"></i>
+                        </div>
+                        <div class="text-gray-800 leading-relaxed" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;">
+                            <p id="laudo-content" class="mb-4 text-justify"></p>
+                        </div>
+                    `;
+                    
+                    const laudoContent = document.getElementById('laudo-content');
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    let aiText = "";
+                    let modelName = "";
+                    let buffer = "";
+                    
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        
+                        buffer += decoder.decode(value, { stream: true });
+                        const lines = buffer.split('\n');
+                        buffer = lines.pop();
+                        
+                        for (let line of lines) {
+                            const trimmedLine = line.trim();
+                            if (trimmedLine.startsWith('data: ')) {
+                                if (trimmedLine === 'data: [DONE]') continue;
+                                try {
+                                    const data = JSON.parse(trimmedLine.replace('data: ', ''));
+                                    if (data._meta) {
+                                        modelName = data._meta.model;
+                                        continue;
+                                    }
+                                    
+                                    let part = "";
+                                    if (data.candidates && data.candidates[0].content && data.candidates[0].content.parts) {
+                                        part = data.candidates[0].content.parts[0].text;
+                                    } else if (data.choices && data.choices[0].delta) {
+                                        part = data.choices[0].delta.content || "";
+                                    }
+                                    
+                                    if (part) {
+                                        aiText += part;
+                                        let formattedText = aiText
+                                            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                                            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                                            .replace(/\n\n/g, '</p><p class="mb-4 text-justify">')
+                                            .replace(/\n/g, '<br>');
+                                        laudoContent.innerHTML = formattedText;
+                                    }
+                                } catch (e) {}
+                            }
+                        }
+                    }
+                    if (modelName) {
+                        laudoContent.innerHTML += `<p class="text-[10px] text-gray-400 text-right mt-4 italic">Respondido por: ${modelName}</p>`;
+                    }
+                } else {
+                    fallbackSimulador(largura, eletrica, recuo, viario, resultBox);
+                }
+            } catch (err) {
+                fallbackSimulador(largura, eletrica, recuo, viario, resultBox);
+            }
+        }
+    </script>
+
+    <!-- ================= FAB e CHAT MODAL (IA) ================= -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 pointer-events-none">
+        
+        <!-- Balão de chamada (Tooltip animado) -->
+        <div id="ai-tooltip" class="bg-white px-4 py-2 rounded-2xl rounded-br-sm shadow-lg border border-emerald-100 flex items-center gap-2 animate-bounce-slow pointer-events-auto cursor-pointer transition-opacity duration-300 hover:bg-gray-50" onclick="toggleChat()">
+            <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+            <span class="text-sm font-bold text-emerald-800">Dúvidas? Fale com a Flora!</span>
+        </div>
+
+        <!-- Botão Flutuante (FAB) -->
+        <button onclick="toggleChat()" class="w-14 h-14 bg-emerald-600 rounded-full flex items-center justify-center text-white shadow-[0_0_15px_rgba(16,185,129,0.5)] hover:bg-emerald-700 hover:scale-110 hover:shadow-[0_0_25px_rgba(16,185,129,0.8)] transition-all duration-300 pointer-events-auto relative group">
+            <span class="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-30 group-hover:animate-ping"></span>
+            <i class="fa-solid fa-leaf text-2xl relative z-10"></i>
+        </button>
+    </div>
+
+    <div id="chat-modal" class="hidden fixed bottom-24 right-6 w-80 md:w-96 glass-panel rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden animate-fade-in border border-gray-200" style="height: 500px;">
+        <div class="bg-emerald-600 p-4 text-white flex justify-between items-center shrink-0">
+            <h3 class="font-bold text-lg"><i class="fa-solid fa-seedling mr-2"></i>Flora</h3>
+            <button onclick="toggleChat()" class="text-emerald-100 hover:text-white transition-colors">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+        
+        <div id="chat-messages" class="flex-grow p-4 overflow-y-auto bg-gray-50 flex flex-col gap-3 custom-scroll">
+            <div class="bg-emerald-100 text-emerald-900 p-3 rounded-2xl rounded-tl-sm self-start max-w-[85%] text-sm shadow-sm border border-emerald-200">
+                Olá! Sou a Flora, sua especialista em arborização e design urbano de Londrina. Como posso ajudar com o seu projeto hoje?
+            </div>
+        </div>
+        
+        <div class="p-3 bg-white border-t border-gray-100 flex flex-col gap-2 shrink-0">
+            <div class="flex items-center gap-2">
+                <input type="text" id="chat-input" placeholder="Digite sua pergunta..." class="flex-grow p-2 bg-gray-100 border-none rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-sm" onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                <button onclick="sendChatMessage()" class="w-10 h-10 bg-emerald-600 text-white rounded-xl flex items-center justify-center hover:bg-emerald-700 transition-colors shrink-0 shadow-sm">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+            <p class="text-[9px] text-center text-gray-400 mt-0.5 leading-tight">A Flora pode cometer erros. Verifique informações críticas e regras do IPPUL.</p>
+        </div>
+    </div>
+
+    <script>
+        function toggleChat() {
+            const modal = document.getElementById('chat-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const messages = document.getElementById('chat-messages');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Mensagem do usuário
+            input.value = '';
+            messages.innerHTML += `
+                <div class="bg-gray-200 text-gray-800 p-3 rounded-2xl rounded-tr-sm self-end max-w-[85%] text-sm shadow-sm border border-gray-300">
+                    ${message}
+                </div>
+            `;
+            messages.scrollTop = messages.scrollHeight;
+            
+            // Indicador de "Digitando..."
+            const loadingId = 'loading-' + Date.now();
+            messages.innerHTML += `
+                <div id="${loadingId}" class="bg-emerald-100 text-emerald-900 p-3 rounded-2xl rounded-tl-sm self-start max-w-[85%] text-sm shadow-sm border border-emerald-200 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> Digitando...
+                </div>
+            `;
+            messages.scrollTop = messages.scrollHeight;
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                document.getElementById(loadingId)?.remove();
+                
+                if (response.ok) {
+                    const messageId = 'msg-' + Date.now();
+                    messages.innerHTML += `
+                        <div id="${messageId}" class="bg-emerald-100 text-emerald-900 p-3 rounded-2xl rounded-tl-sm self-start max-w-[85%] text-sm shadow-sm border border-emerald-200">
+                        </div>
+                    `;
+                    
+                    const msgContent = document.getElementById(messageId);
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    let aiText = "";
+                    let modelName = "";
+                    let buffer = "";
+                    
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        
+                        buffer += decoder.decode(value, { stream: true });
+                        const lines = buffer.split('\n');
+                        buffer = lines.pop();
+                        
+                        for (let line of lines) {
+                            const trimmedLine = line.trim();
+                            if (trimmedLine.startsWith('data: ')) {
+                                if (trimmedLine === 'data: [DONE]') continue;
+                                try {
+                                    const data = JSON.parse(trimmedLine.replace('data: ', ''));
+                                    if (data._meta) {
+                                        modelName = data._meta.model;
+                                        continue;
+                                    }
+                                    
+                                    let part = "";
+                                    if (data.candidates && data.candidates[0].content && data.candidates[0].content.parts) {
+                                        part = data.candidates[0].content.parts[0].text;
+                                    } else if (data.choices && data.choices[0].delta) {
+                                        part = data.choices[0].delta.content || "";
+                                    }
+                                    
+                                    if (part) {
+                                        aiText += part;
+                                        let formattedText = aiText
+                                            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                                            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                                            .replace(/\n/g, '<br>');
+                                        msgContent.innerHTML = formattedText;
+                                        messages.scrollTop = messages.scrollHeight;
+                                    }
+                                } catch (e) {}
+                            }
+                        }
+                    }
+                    if (modelName) {
+                        msgContent.innerHTML += `<div class="text-[9px] text-emerald-700/60 text-right mt-2 italic border-t border-emerald-200/50 pt-1">Respondido por: ${modelName}</div>`;
+                        messages.scrollTop = messages.scrollHeight;
+                    }
+                } else {
+                    messages.innerHTML += `
+                        <div class="bg-emerald-100 text-emerald-900 p-3 rounded-2xl rounded-tl-sm self-start max-w-[85%] text-sm shadow-sm border border-emerald-200">
+                            Puxa, estou ajudando muitos urbanistas ao mesmo tempo agora! Você pode me dar 1 minutinho para eu respirar e tentar perguntar de novo? 🌿
+                            <div class="text-[9px] text-gray-500 text-right mt-2 italic border-t border-emerald-200/50 pt-1">Sistema ocupado. Se o erro persistir, contate o Leonardo para investigação.</div>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                document.getElementById(loadingId)?.remove();
+                messages.innerHTML += `
+                    <div class="bg-emerald-100 text-emerald-900 p-3 rounded-2xl rounded-tl-sm self-start max-w-[85%] text-sm shadow-sm border border-emerald-200">
+                        Puxa, estou ajudando muitos urbanistas ao mesmo tempo agora! Você pode me dar 1 minutinho para eu respirar e tentar perguntar de novo? 🌿
+                        <div class="text-[9px] text-gray-500 text-right mt-2 italic border-t border-emerald-200/50 pt-1">Sistema offline. Se o erro persistir, contate o Leonardo para investigação.</div>
+                    </div>
+                `;
+            }
+            messages.scrollTop = messages.scrollHeight;
+        }
+        </script>
+        <footer class="bg-emerald-900 text-emerald-50 py-8 mt-12 text-center text-sm font-light">
+            <div class="max-w-4xl mx-auto px-6">
+                <p class="mb-4 text-emerald-200">
+                    <i class="fa-solid fa-leaf mr-2"></i>
+                    Desenvolvido pelos grupos 9 e 16 para a disciplina de Ateliê IIIA.
+                </p>
+                <p class="mb-4 leading-relaxed">
+                    Estudantes do terceiro ano de graduação de Arquitetura e Urbanismo da Universidade Estadual de Londrina (UEL) - primeiro semestre.<br>
+                    <strong>Alunos:</strong> Lucas Rocha Bonifacio, Aline Xavier Fraga, Heloisa Arcanjo Ferreira, Thaina Arcarde Pereira, Gabriel Gonçalves Ramos, Anabella Xavier Morais, Rebeca Torqueti dos Santos e Leonardo Gonçalves da Cruz (desenvolvedor do site).
+                </p>
+            </div>
+        </footer>
+    </main>
+
+</body>
+
+</html>
